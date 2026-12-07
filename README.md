@@ -11,7 +11,7 @@ Template GUI standalone bergaya dark glass untuk script Lua/Luau. Template ini m
 ## Fitur UI
 
 - Branding REN X SHADOW dengan tema hitam, silver, dan violet.
-- Sidebar: Dashboard, Main, Visuals, Combat, Misc, Config, Elements, Config & UI.
+- Sidebar: Dashboard, Main, Visuals, Combat, Misc, Config, Config & UI.
 - Search bar untuk menyaring feature card berdasarkan title dan description.
 - Feature card full-width yang nyaman untuk mobile.
 - Dashboard hanya digunakan sebagai overview; feature runtime didaftarkan oleh script pemanggil.
@@ -96,7 +96,7 @@ Config
 Config & UI
 ```
 
-Gunakan `Main`, `Visuals`, `Combat`, `Misc`, `Config`, `Elements`, atau `Config & UI` untuk feature baru. `Dashboard` dipakai untuk overview, dan tidak ada feature contoh yang dirender otomatis.
+Gunakan `Main`, `Visuals`, `Combat`, `Misc`, `Config`, atau `Config & UI` untuk feature baru. `Dashboard` dipakai untuk overview, dan tidak ada feature contoh yang dirender otomatis.
 
 ## Menunggu UI siap
 
@@ -179,7 +179,7 @@ Versi complete menyediakan Select dropdown reusable. Contoh ini membuka drawer p
 
 ```lua
 GUI:AddFeature({
-    Tab = "Elements",
+    Tab = "Config & UI",
     Title = "Vehicle Select",
     Desc = "Pilih salah satu opsi.",
     Flag = "VehicleSelect",
