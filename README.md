@@ -1,6 +1,6 @@
 # REN X SHADOW GUI Template
 
-Template GUI standalone bergaya dark glass untuk script Lua/Luau. Template ini menyediakan shell UI reusable—dashboard, sidebar, search, tab, toggle glass, slider, sub-option kompatibilitas, notification, minimize/floating dock, drag window, dan konfigurasi tampilan.
+Template GUI standalone bergaya dark glass untuk script Lua/Luau. Template ini menyediakan shell UI reusable—dashboard, sidebar, search, tab, toggle glass Wofly, notification, minimize/floating dock, drag window, dan konfigurasi tampilan.
 
 > **Penting:** Template ini hanya berisi UI dan contoh callback. Tidak ada logic gameplay, ESP, aimbot, remote event, farming, combat automation, atau fitur game-specific di dalam template.
 
@@ -15,7 +15,7 @@ Template GUI standalone bergaya dark glass untuk script Lua/Luau. Template ini m
 - Search bar untuk menyaring feature card berdasarkan title dan description.
 - Feature card full-width yang nyaman untuk mobile.
 - Dashboard hanya digunakan sebagai overview; feature runtime didaftarkan oleh script pemanggil.
-- Toggle baru yang konsisten dengan contoh di tab Main pada seluruh feature card, slider drag, Select dropdown, sub-option drawer untuk kompatibilitas API, tag VIP/BETA, progress/status card, dan locked button.
+- Toggle Wofly-style yang konsisten di seluruh tab: baris glass gelap, judul/deskripsi di kiri, dan switch kecil di kanan.
 - Minimize window ke floating logo, drag window, notifikasi, dan API global untuk menambah feature.
 
 ## Cara menjalankan
@@ -201,7 +201,7 @@ Baca pilihan terakhir dengan:
 local selected = GUI:GetSelect("VehicleValue", "Sedan")
 ```
 
-Template runtime tidak merender toggle/card contoh, nested toggle, VIP card, atau slider demo. Script pemanggil dapat mendaftarkan feature nyata melalui `AddFeature`; semua feature memakai renderer toggle glass yang sama di setiap tab. `SubOptions`, slider, dan Select tetap tersedia hanya sebagai API kompatibilitas ketika memang dikirim oleh script pemanggil.
+Template runtime tidak merender toggle/card contoh, nested toggle, VIP card, atau slider demo. Script pemanggil dapat mendaftarkan feature nyata melalui `AddFeature`; semua feature memakai renderer toggle glass yang sama di setiap tab. API runtime difokuskan pada toggle sederhana tanpa nested toggle atau drawer.
 
 ## Sub-option
 

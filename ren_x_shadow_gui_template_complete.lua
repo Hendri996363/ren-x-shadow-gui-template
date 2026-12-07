@@ -1276,495 +1276,123 @@ function RenxShadow:CreateTab(tabName, subtitle, orderIdx, isHome)
 end
 
 -- ============================================================================
--- 8. FEATURE CARD ENGINE  (FIX: tombol > tidak ketutupan toggle + klik kotak buka drawer)
+-- 8. Wofly-style toggle row engine
 -- ============================================================================
 function RenxShadow:AddFeature(options)
     options = options or {}
     local tabObj = self.Tabs[options.Tab]
-    if not tabObj then return end
-    -- Layout sengaja satu kolom; Side lama diabaikan agar tidak ada kartu dua kolom.
+    if not tabObj or not tabObj.Left then return end
+
     local column = tabObj.Left
-    if not column then return end
+    local flagKey = options.Flag or options.Title or ("Feature_" .. tostring(#self.FeatureRegistry + 1))
+    local enabled = options.Default == true
+    self.Flags[flagKey] = enabled
 
-    local flagKey = options.Flag or options.Title
-    local hasSliders = options.Sliders and #options.Sliders > 0
-    local hasSubOptions = options.SubOptions and #options.SubOptions > 0
-    local selectConfig = options.Select
-    local selectOptions = selectConfig and (selectConfig.Options or selectConfig.Values or selectConfig) or nil
-    local hasSelect = type(selectOptions) == "table" and #selectOptions > 0
-    local hasExpand = hasSliders or hasSubOptions or hasSelect
-    local baseH = isMobile and 78 or 72
-
-    self.Flags[flagKey] = options.Default or false
-
+    -- Wofly-style minimal glass row: no blue accent rail, no premium bevel,
+    -- no expand arrow, no nested toggle, and no drawer.
+    local cardH = isMobile and 62 or 58
     local Card = Create("Frame", {
-        Name = options.Title,
-        Size = UDim2.new(1, 0, 0, baseH),
-        BackgroundColor3 = Theme.ObsidianCard,
-        BackgroundTransparency = self.Flags[flagKey] and 0 or 0.04,
+        Name = tostring(options.Title or flagKey),
+        Size = UDim2.new(1, 0, 0, cardH),
+        BackgroundColor3 = Color3.fromRGB(25, 27, 36),
+        BackgroundTransparency = 0.08,
         BorderSizePixel = 0,
         ClipsDescendants = true,
         ZIndex = 5,
-        Parent = column
+        Parent = column,
     })
-    AddCorner(Card, 14)
-    local CardStroke = AddStroke(Card, self.Flags[flagKey] and Theme.AmethystGlow or Theme.BorderSubtle, 1.1, 0.25)
-    -- Surface eksplisit di atas warna dasar agar kartu tidak kembali hitam polos
-    -- pada executor yang tidak menerapkan UIGradient langsung ke Frame utama.
-    local CardSurface = Create("Frame", {
-        Name = "PremiumCardSurface",
-        Size = UDim2.new(1, 0, 1, 0),
-        Position = UDim2.new(0, 0, 0, 0),
-        BackgroundColor3 = Color3.fromRGB(18, 47, 87),
-        BackgroundTransparency = 0.02,
-        BorderSizePixel = 0,
-        ZIndex = 5,
-        Active = false,
-        Parent = Card
-    })
-    AddCorner(CardSurface, 14)
-    Create("UIGradient", {
-        Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0.00, Color3.fromRGB(31, 82, 145)),
-            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(17, 53, 101)),
-            ColorSequenceKeypoint.new(0.72, Color3.fromRGB(28, 34, 86)),
-            ColorSequenceKeypoint.new(1.00, Color3.fromRGB(57, 27, 92))
-        }),
-        Rotation = 22,
-        Parent = CardSurface
-    })
-    Create("Frame", {
-        Name = "TopHighlight",
-        Size = UDim2.new(1, -22, 0, 2),
-        Position = UDim2.new(0, 11, 0, 2),
-        BackgroundColor3 = Theme.AmethystGlow,
-        BackgroundTransparency = 0.18,
-        BorderSizePixel = 0,
-        ZIndex = 6,
-        Parent = Card
-    })
-    -- Bevel bawah dan highlight sisi memberi ilusi kedalaman/3D.
-    Create("Frame", { Name = "BottomDepth", Size = UDim2.new(1, -20, 0, 3), Position = UDim2.new(0, 10, 1, -5), BackgroundColor3 = Color3.fromRGB(3, 9, 24), BackgroundTransparency = 0.12, BorderSizePixel = 0, ZIndex = 6, Parent = Card })
-    Create("Frame", { Name = "LeftBevel", Size = UDim2.new(0, 2, 1, -22), Position = UDim2.new(0, 3, 0, 11), BackgroundColor3 = Color3.fromRGB(71, 166, 255), BackgroundTransparency = 0.25, BorderSizePixel = 0, ZIndex = 6, Parent = Card })
-    Create("Frame", { Name = "RightBevel", Size = UDim2.new(0, 2, 1, -22), Position = UDim2.new(1, -5, 0, 11), BackgroundColor3 = Color3.fromRGB(79, 45, 154), BackgroundTransparency = 0.38, BorderSizePixel = 0, ZIndex = 6, Parent = Card })
-    Create("Frame", { Name = "TopGlass", Size = UDim2.new(1, -24, 0, 2), Position = UDim2.new(0, 12, 0, 3), BackgroundColor3 = Color3.fromRGB(176, 226, 255), BackgroundTransparency = 0.16, BorderSizePixel = 0, ZIndex = 6, Parent = Card })
-    Create("UIGradient", {
-        Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0.00, Color3.fromRGB(76, 178, 255)),
-            ColorSequenceKeypoint.new(0.45, Color3.fromRGB(28, 91, 170)),
-            ColorSequenceKeypoint.new(1.00, Color3.fromRGB(101, 48, 190))
-        }),
-        Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0.00, 0.02),
-            NumberSequenceKeypoint.new(0.5, 0.32),
-            NumberSequenceKeypoint.new(1.00, 0.04)
-        }),
-        Rotation = 0,
-        Parent = CardSurface
-    })
-    Create("UIGradient", {
-        Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0.00, Color3.fromRGB(24, 62, 108)),
-            ColorSequenceKeypoint.new(0.34, Color3.fromRGB(16, 39, 74)),
-            ColorSequenceKeypoint.new(0.68, Color3.fromRGB(19, 27, 58)),
-            ColorSequenceKeypoint.new(1.00, Color3.fromRGB(38, 20, 72))
-        }),
-        Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0.00, 0.04),
-            NumberSequenceKeypoint.new(0.55, 0.16),
-            NumberSequenceKeypoint.new(1.00, 0.03)
-        }),
-        Rotation = 18,
-        Parent = Card
-    })
-    -- Kilauan halus pada outline supaya kartu tidak terlihat polos.
-    AddShimmerBeam(CardStroke, Theme.PurpleAccent, Theme.PureWhite, 2.4)
-
-    Card.MouseEnter:Connect(function()
-        TweenService:Create(Card, TweenInfo.new(0.18, Enum.EasingStyle.Quad), { BackgroundTransparency = 0 }):Play()
-        if not self.Flags[flagKey] then
-            TweenService:Create(CardStroke, TweenInfo.new(0.18, Enum.EasingStyle.Quad), { Color = Theme.PurpleMuted, Transparency = 0.15 }):Play()
-        end
-    end)
-
-    Card.MouseLeave:Connect(function()
-        TweenService:Create(Card, TweenInfo.new(0.18, Enum.EasingStyle.Quad), { BackgroundTransparency = self.Flags[flagKey] and 0 or 0.04 }):Play()
-        if not self.Flags[flagKey] then
-            TweenService:Create(CardStroke, TweenInfo.new(0.18, Enum.EasingStyle.Quad), { Color = Theme.BorderSubtle, Transparency = 0.28 }):Play()
-        end
-    end)
-
-    local AccentStrip = Create("Frame", {
-        Size = UDim2.new(0, 4, 0, baseH - 24),
-        Position = UDim2.new(0, 8, 0, 12),
-        BackgroundColor3 = self.Flags[flagKey] and Color3.fromRGB(72, 164, 255) or Color3.fromRGB(25, 87, 180),
-        BorderSizePixel = 0,
-        ZIndex = 6,
-        Parent = Card
-    })
-    AddCorner(AccentStrip, 2)
-
-    local expandBtnW = hasExpand and 24 or 0
-    local expandBtnGap = hasExpand and 4 or 0
-    -- Gunakan toggle baru yang sama seperti kartu contoh di Main untuk semua tab.
-    -- Dengan ukuran tetap 54x28, hitbox juga lebih nyaman pada perangkat mobile.
-    local trackW = 54
-    local trackH = 28
-    local rightReserve = -(expandBtnW + expandBtnGap + trackW + 14)
+    AddCorner(Card, 12)
+    local CardStroke = AddStroke(Card, Color3.fromRGB(67, 70, 84), 1, 0.35)
 
     local TitleLabel = Create("TextLabel", {
-        Size = UDim2.new(1, rightReserve, 0, 18),
-        Position = UDim2.new(0, 18, 0, 12),
+        Size = UDim2.new(1, -104, 0, 19),
+        Position = UDim2.new(0, 16, 0, 8),
         BackgroundTransparency = 1,
-        Text = string.upper(options.Title),
-        Font = Enum.Font.GothamBold,
-        TextSize = isMobile and 12 or 11.5,
-        TextColor3 = Theme.PureWhite,
+        Text = tostring(options.Title or "Feature"),
+        Font = Enum.Font.GothamSemibold,
+        TextSize = isMobile and 12 or 11,
+        TextColor3 = Color3.fromRGB(245, 245, 250),
         TextXAlignment = Enum.TextXAlignment.Left,
         TextTruncate = Enum.TextTruncate.AtEnd,
         ZIndex = 6,
-        Parent = Card
+        Parent = Card,
     })
 
-    local cleanTag = options.Tag and string.upper(tostring(options.Tag)) or nil
-    if cleanTag and cleanTag ~= "FREE" and cleanTag ~= "VIP" then
-        local tagWidth = math.clamp(8 + (#cleanTag * 6), 38, 66)
-        local TagBadge = Create("Frame", {
-            Size = UDim2.new(0, tagWidth, 0, 15),
-            Position = UDim2.new(1, rightReserve - tagWidth - 4, 0, 11),
-            BackgroundColor3 = Theme.ObsidianVoid,
-            ZIndex = 6,
-            Parent = Card
-        })
-        AddCorner(TagBadge, 5)
-        AddStroke(TagBadge, Theme.PurpleMuted, 1, 0.35)
-        Create("TextLabel", { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Text = cleanTag, Font = Enum.Font.GothamBold, TextSize = 8.5, TextColor3 = Theme.PurpleAccent, ZIndex = 7, Parent = TagBadge })
-        TitleLabel.Size = UDim2.new(1, rightReserve - tagWidth - 8, 0, 18)
-    end
-
-    local rawDesc = options.Desc or "Module Ready"
     local DescLabel = Create("TextLabel", {
-        Size = UDim2.new(1, rightReserve, 0, isMobile and 24 or 16),
-        Position = UDim2.new(0, 18, 0, 34),
+        Size = UDim2.new(1, -104, 0, 18),
+        Position = UDim2.new(0, 16, 0, 30),
         BackgroundTransparency = 1,
-        Text = rawDesc,
+        Text = tostring(options.Desc or ""),
         Font = Enum.Font.Gotham,
         TextSize = isMobile and 10 or 9.5,
-        TextColor3 = Theme.TextSecondary,
+        TextColor3 = Color3.fromRGB(164, 166, 180),
         TextXAlignment = Enum.TextXAlignment.Left,
-        TextWrapped = isMobile and true or false,
-        TextTruncate = isMobile and Enum.TextTruncate.None or Enum.TextTruncate.AtEnd,
+        TextTruncate = Enum.TextTruncate.AtEnd,
         ZIndex = 6,
-        Parent = Card
+        Parent = Card,
     })
 
-    local toggleRight = hasExpand and -(trackW + expandBtnW + expandBtnGap + 6) or -(trackW + 10)
+    local trackW, trackH = 54, 28
     local Track = Create("TextButton", {
+        Name = "WoflyToggle",
         Size = UDim2.new(0, trackW, 0, trackH),
-        Position = UDim2.new(1, toggleRight, 0, 13),
-        BackgroundColor3 = self.Flags[flagKey] and Theme.RoyalAmethyst or Theme.ObsidianVoid,
+        Position = UDim2.new(1, -(trackW + 16), 0.5, -(trackH * 0.5)),
+        BackgroundColor3 = enabled and Color3.fromRGB(111, 91, 165) or Color3.fromRGB(67, 69, 82),
+        BorderSizePixel = 0,
+        AutoButtonColor = false,
         Text = "",
         ZIndex = 7,
-        Parent = Card
+        Parent = Card,
     })
-    AddCorner(Track, math.floor(trackH * 0.5))
-    AddStroke(Track, self.Flags[flagKey] and Theme.PurpleAccent or Theme.BorderSubtle, 1, 0.25)
+    AddCorner(Track, 14)
+    AddStroke(Track, enabled and Color3.fromRGB(157, 139, 216) or Color3.fromRGB(91, 94, 110), 1, 0.22)
 
-    local knobSz = 20
-    local knobOff = math.floor((trackH - knobSz) * 0.5)
+    local knobSz, knobPad = 20, 4
     local Knob = Create("Frame", {
+        Name = "Knob",
         Size = UDim2.new(0, knobSz, 0, knobSz),
-        Position = self.Flags[flagKey] and UDim2.new(1, -(knobSz + knobOff), 0.5, -knobSz * 0.5) or UDim2.new(0, knobOff, 0.5, -knobSz * 0.5),
-        BackgroundColor3 = self.Flags[flagKey] and Theme.PureWhite or Theme.TextSecondary,
+        Position = enabled and UDim2.new(1, -(knobSz + knobPad), 0.5, -10) or UDim2.new(0, knobPad, 0.5, -10),
+        BackgroundColor3 = Color3.fromRGB(232, 233, 241),
+        BorderSizePixel = 0,
         ZIndex = 8,
-        Parent = Track
+        Parent = Track,
     })
-    AddCorner(Knob, math.floor(knobSz * 0.5))
+    AddCorner(Knob, 10)
+
+    local function SetEnabled(nextValue, fireCallback)
+        enabled = nextValue == true
+        self.Flags[flagKey] = enabled
+        TweenService:Create(Track, TweenInfo.new(0.16, Enum.EasingStyle.Quad), {
+            BackgroundColor3 = enabled and Color3.fromRGB(111, 91, 165) or Color3.fromRGB(67, 69, 82),
+        }):Play()
+        TweenService:Create(Knob, TweenInfo.new(0.16, Enum.EasingStyle.Quad), {
+            Position = enabled and UDim2.new(1, -(knobSz + knobPad), 0.5, -10) or UDim2.new(0, knobPad, 0.5, -10),
+        }):Play()
+        CardStroke.Color = enabled and Color3.fromRGB(126, 106, 181) or Color3.fromRGB(67, 70, 84)
+        if fireCallback and type(options.Callback) == "function" then
+            task.spawn(options.Callback, enabled)
+        end
+    end
 
     Track.MouseButton1Click:Connect(function()
-        local newState = not self.Flags[flagKey]
-        self.Flags[flagKey] = newState
-        TweenService:Create(Track, TweenInfo.new(0.18), { BackgroundColor3 = newState and Theme.RoyalAmethyst or Theme.ObsidianVoid }):Play()
-        TweenService:Create(Knob, TweenInfo.new(0.18), { Position = newState and UDim2.new(1, -(knobSz + knobOff), 0.5, -knobSz * 0.5) or UDim2.new(0, knobOff, 0.5, -knobSz * 0.5), BackgroundColor3 = newState and Theme.PureWhite or Theme.TextSecondary }):Play()
-        AccentStrip.BackgroundColor3 = newState and Theme.PurpleAccent or Theme.PurpleMuted
-        CardStroke.Color = newState and Theme.AmethystGlow or Theme.BorderSubtle
-        if options.Callback then task.spawn(options.Callback, newState) end
+        SetEnabled(not enabled, true)
     end)
 
-    local SelectButton
-    local selectedValue
-    if hasSelect then
-        Track.Visible = false
-        selectedValue = selectConfig.Default or selectOptions[1]
-        self.Values = self.Values or {}
-        local selectKey = selectConfig.Key or (flagKey .. "_Select")
-        self.Values[selectKey] = selectedValue
-        SelectButton = Create("TextButton", {
-            Name = "SelectButton",
-            Size = UDim2.new(0, isMobile and 132 or 150, 0, trackH + 8),
-            Position = UDim2.new(1, -(isMobile and 140 or 158), 0, 9),
-            BackgroundColor3 = Theme.ObsidianVoid,
-            Text = tostring(selectedValue) .. "  v",
-            Font = Enum.Font.GothamSemibold,
-            TextSize = isMobile and 10 or 9,
-            TextColor3 = Theme.PureWhite,
-            TextTruncate = Enum.TextTruncate.AtEnd,
-            AutoButtonColor = false,
-            ZIndex = 7,
-            Parent = Card
-        })
-        AddCorner(SelectButton, 8)
-        AddStroke(SelectButton, Theme.BorderSubtle, 1, 0.25)
-    end
-
-    if hasExpand then
-        local Expanded = false
-        local ExpandBtn = Create("TextButton", {
-            Size = UDim2.new(0, expandBtnW, 0, 22),
-            Position = UDim2.new(1, -expandBtnW - 4, 0, 13),
-            BackgroundColor3 = Theme.ObsidianVoid,
-            Text = ">",
-            Font = Enum.Font.GothamBold,
-            TextSize = 13,
-            TextColor3 = Theme.TextSecondary,
-            ZIndex = 7,
-            Parent = Card
-        })
-        AddCorner(ExpandBtn, 6)
-        AddStroke(ExpandBtn, Theme.BorderSubtle, 1, 0.4)
-
-        local rowH    = isMobile and 44 or 40
-        local subRowH = isMobile and 38 or 34
-        local sliderCount = hasSliders and #options.Sliders or 0
-        local subCount    = hasSubOptions and #options.SubOptions or 0
-        local selectRowH = isMobile and 34 or 30
-        local selectCount = hasSelect and #selectOptions or 0
-        local drawerHeight = (sliderCount * rowH) + (subCount * subRowH) + (selectCount * selectRowH) + 10
-        local Drawer = Create("Frame", {
-            Size = UDim2.new(1, -16, 0, drawerHeight),
-            Position = UDim2.new(0, 8, 0, baseH + 6),
-            BackgroundColor3 = Theme.ObsidianDrawer,
-            ZIndex = 6,
-            Parent = Card
-        })
-        AddCorner(Drawer, 9)
-        AddStroke(Drawer, Theme.BorderSubtle, 1, 0.4)
-
-        local CardExpandArea = Create("TextButton", {
-            Name = "CardExpandArea",
-            Size = UDim2.new(1, -(trackW + expandBtnW + expandBtnGap + 14), 0, baseH),
-            Position = UDim2.new(0, 0, 0, 0),
-            BackgroundTransparency = 1,
-            Text = "",
-            ZIndex = 6,
-            Parent = Card
-        })
-
-        for i, s in ipairs(options.Sliders or {}) do
-            local sKey = s.Key or (flagKey .. "_" .. s.Label)
-            local curVal = s.Default or 10
-            self.Sliders[sKey] = { Value = curVal, Range = curVal, Min = s.Min, Max = s.Max }
-
-            local yPos = ((i - 1) * rowH) + 5
-            local Lbl = Create("TextLabel", { Size = UDim2.new(1, -18, 0, 16), Position = UDim2.new(0, 10, 0, yPos + 1), BackgroundTransparency = 1, Text = s.Label .. ": " .. tostring(curVal), Font = Enum.Font.GothamSemibold, TextSize = isMobile and 11 or 10.5, TextColor3 = Theme.PureWhite, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 7, Parent = Drawer })
-
-            local btnW = isMobile and 26 or 22
-            local btnH = isMobile and 20 or 16
-            local Minus = Create("TextButton", { Size = UDim2.new(0, btnW, 0, btnH), Position = UDim2.new(1, -(btnW * 2 + 12), 0, yPos + 18), BackgroundColor3 = Theme.ObsidianCard, Text = "-", Font = Enum.Font.GothamBold, TextSize = 12, TextColor3 = Theme.PurpleAccent, ZIndex = 8, Parent = Drawer })
-            AddCorner(Minus, 5)
-            local Plus = Create("TextButton", { Size = UDim2.new(0, btnW, 0, btnH), Position = UDim2.new(1, -(btnW + 8), 0, yPos + 18), BackgroundColor3 = Theme.ObsidianCard, Text = "+", Font = Enum.Font.GothamBold, TextSize = 12, TextColor3 = Theme.PurpleAccent, ZIndex = 8, Parent = Drawer })
-            AddCorner(Plus, 5)
-
-            local BarBg = Create("Frame", { Size = UDim2.new(1, -(btnW * 2 + 28), 0, 6), Position = UDim2.new(0, 10, 0, yPos + 25), BackgroundColor3 = Theme.ObsidianCard, Active = true, ZIndex = 7, Parent = Drawer })
-            AddCorner(BarBg, 3)
-            local pct = math.clamp((curVal - s.Min) / math.max(s.Max - s.Min, 0.001), 0, 1)
-            local BarFill = Create("Frame", { Size = UDim2.new(pct, 0, 1, 0), BackgroundColor3 = Theme.AmethystGlow, ZIndex = 8, Parent = BarBg })
-            AddCorner(BarFill, 3)
-            local SliderHitbox = Create("TextButton", {
-                Name = "SliderHitbox",
-                Size = UDim2.new(1, 0, 0, 24),
-                Position = UDim2.new(0, 0, 0.5, -12),
-                BackgroundTransparency = 1,
-                Text = "",
-                AutoButtonColor = false,
-                Active = true,
-                ZIndex = 9,
-                Parent = BarBg
-            })
-
-            local function SetVal(nv)
-                curVal = math.clamp(math.floor((nv / s.Step) + 0.5) * s.Step, s.Min, s.Max)
-                curVal = tonumber(string.format("%.2f", curVal))
-                self.Sliders[sKey].Value = curVal; self.Sliders[sKey].Range = curVal
-                Lbl.Text = s.Label .. ": " .. tostring(curVal)
-                local p = math.clamp((curVal - s.Min) / math.max(s.Max - s.Min, 0.001), 0, 1)
-                BarFill.Size = UDim2.new(p, 0, 1, 0)
-                if s.OnChanged then s.OnChanged(curVal) end
-            end
-
-            -- Drag support for both mouse and mobile touch. The old slider only
-            -- exposed +/- buttons, so tapping or dragging the track did nothing.
-            local draggingSlider = false
-            local function UpdateSliderFromX(x)
-                local width = BarBg.AbsoluteSize.X
-                if width <= 0 then return end
-                local ratio = math.clamp((x - BarBg.AbsolutePosition.X) / width, 0, 1)
-                SetVal(s.Min + ((s.Max - s.Min) * ratio))
-            end
-            local function BeginSliderDrag(input)
-                draggingSlider = true
-                UpdateSliderFromX(input.Position.X)
-            end
-            SliderHitbox.InputBegan:Connect(function(input)
-                if input.UserInputType == Enum.UserInputType.MouseButton1
-                    or input.UserInputType == Enum.UserInputType.Touch then
-                    BeginSliderDrag(input)
-                end
-            end)
-            UserInputService.InputChanged:Connect(function(input)
-                if draggingSlider and (input.UserInputType == Enum.UserInputType.MouseMovement
-                    or input.UserInputType == Enum.UserInputType.Touch) then
-                    UpdateSliderFromX(input.Position.X)
-                end
-            end)
-            UserInputService.TouchMoved:Connect(function(input)
-                if draggingSlider then
-                    UpdateSliderFromX(input.Position.X)
-                end
-            end)
-            UserInputService.InputEnded:Connect(function(input)
-                if input.UserInputType == Enum.UserInputType.MouseButton1
-                    or input.UserInputType == Enum.UserInputType.Touch then
-                    draggingSlider = false
-                end
-            end)
-
-            Minus.MouseButton1Click:Connect(function() SetVal(curVal - s.Step) end)
-            Plus.MouseButton1Click:Connect(function() SetVal(curVal + s.Step) end)
-        end
-
-        if hasSelect then
-            local selectKey = selectConfig.Key or (flagKey .. "_Select")
-            local function ChooseSelect(value)
-                selectedValue = value
-                self.Values[selectKey] = value
-                SelectButton.Text = tostring(value) .. "  v"
-                if selectConfig.Callback then task.spawn(selectConfig.Callback, value) end
-            end
-            for idx, value in ipairs(selectOptions) do
-                local optionButton = Create("TextButton", {
-                    Size = UDim2.new(1, -20, 0, selectRowH - 5),
-                    Position = UDim2.new(0, 10, 0, (sliderCount * rowH) + (idx - 1) * selectRowH + 5),
-                    BackgroundColor3 = Theme.ObsidianCard,
-                    Text = tostring(value),
-                    Font = Enum.Font.GothamSemibold,
-                    TextSize = isMobile and 10 or 9,
-                    TextColor3 = value == selectedValue and Theme.PureWhite or Theme.TextSecondary,
-                    TextXAlignment = Enum.TextXAlignment.Left,
-                    AutoButtonColor = false,
-                    ZIndex = 8,
-                    Parent = Drawer
-                })
-                AddCorner(optionButton, 6)
-                optionButton.MouseButton1Click:Connect(function()
-                    ChooseSelect(value)
-                    for _, child in ipairs(Drawer:GetChildren()) do
-                        if child:IsA("TextButton") and child ~= SelectButton then
-                            child.TextColor3 = Theme.TextSecondary
-                        end
-                    end
-                    optionButton.TextColor3 = Theme.PureWhite
-                end)
-            end
-        end
-
-        if hasSubOptions then
-            for idx, sub in ipairs(options.SubOptions) do
-                local subKey = sub.Key or (flagKey .. "_Sub_" .. tostring(idx))
-                local subState2 = sub.Default or false
-                self.Flags[subKey] = subState2
-                local sy2 = (sliderCount * rowH) + (selectCount * selectRowH) + ((idx - 1) * subRowH) + 5
-
-                Create("TextLabel", { Size = UDim2.new(1, -64, 0, subRowH - 4), Position = UDim2.new(0, 10, 0, sy2), BackgroundTransparency = 1, Text = sub.Label or ("Option " .. tostring(idx)), Font = Enum.Font.GothamSemibold, TextSize = isMobile and 10.5 or 10, TextColor3 = Theme.PureWhite, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7, Parent = Drawer })
-
-                local sTrackW2 = isMobile and 38 or 34
-                local sTrackH2 = isMobile and 20 or 18
-                local sTrack2 = Create("TextButton", { Size = UDim2.new(0, sTrackW2, 0, sTrackH2), Position = UDim2.new(1, -(sTrackW2 + 8), 0, sy2 + math.floor((subRowH - 4 - sTrackH2) * 0.5)), BackgroundColor3 = subState2 and Theme.RoyalAmethyst or Theme.ObsidianCard, Text = "", ZIndex = 8, Parent = Drawer })
-                AddCorner(sTrack2, math.floor(sTrackH2 * 0.5))
-                AddStroke(sTrack2, subState2 and Theme.PurpleAccent or Theme.BorderSubtle, 1, 0.25)
-                local sKnobSz2 = isMobile and 14 or 12
-                local sKnobOff2 = math.floor((sTrackH2 - sKnobSz2) * 0.5)
-                local sKnob2 = Create("Frame", { Size = UDim2.new(0, sKnobSz2, 0, sKnobSz2), Position = subState2 and UDim2.new(1, -(sKnobSz2 + sKnobOff2), 0.5, -sKnobSz2 * 0.5) or UDim2.new(0, sKnobOff2, 0.5, -sKnobSz2 * 0.5), BackgroundColor3 = subState2 and Theme.PureWhite or Theme.TextSecondary, ZIndex = 9, Parent = sTrack2 })
-                AddCorner(sKnob2, math.floor(sKnobSz2 * 0.5))
-
-                sTrack2.MouseButton1Click:Connect(function()
-                    local nextVal2 = not self.Flags[subKey]
-                    self.Flags[subKey] = nextVal2
-                    TweenService:Create(sTrack2, TweenInfo.new(0.16), { BackgroundColor3 = nextVal2 and Theme.RoyalAmethyst or Theme.ObsidianCard }):Play()
-                    TweenService:Create(sKnob2, TweenInfo.new(0.16), { Position = nextVal2 and UDim2.new(1, -(sKnobSz2 + sKnobOff2), 0.5, -sKnobSz2 * 0.5) or UDim2.new(0, sKnobOff2, 0.5, -sKnobSz2 * 0.5), BackgroundColor3 = nextVal2 and Theme.PureWhite or Theme.TextSecondary }):Play()
-                    if sub.Callback then task.spawn(sub.Callback, nextVal2) end
-                end)
-            end
-        end
-
-        local function ToggleCardExpand()
-            Expanded = not Expanded
-            ExpandBtn.Text = Expanded and "v" or ">"
-            local targetH = Expanded and (baseH + drawerHeight + 14) or baseH
-            TweenService:Create(Card, TweenInfo.new(0.2, Enum.EasingStyle.Quad), { Size = UDim2.new(1, 0, 0, targetH) }):Play()
-        end
-
-        ExpandBtn.MouseButton1Click:Connect(ToggleCardExpand)
-        CardExpandArea.MouseButton1Click:Connect(ToggleCardExpand)
-        if SelectButton then
-            SelectButton.MouseButton1Click:Connect(ToggleCardExpand)
-        end
-
-    elseif hasSubOptions then
-        local SubExpanded = false
-        local subRowH = isMobile and 38 or 34
-        local subDrawerH = (#options.SubOptions * subRowH) + 10
-
-        local SubDrawer = Create("Frame", { Size = UDim2.new(1, -16, 0, subDrawerH), Position = UDim2.new(0, 8, 0, baseH + 6), BackgroundColor3 = Theme.ObsidianDrawer, ZIndex = 6, Parent = Card })
-        AddCorner(SubDrawer, 9); AddStroke(SubDrawer, Theme.BorderSubtle, 1, 0.4)
-
-        local ClickArea = Create("TextButton", { Size = UDim2.new(1, -(trackW + 38), 0, baseH), Position = UDim2.new(0, 0, 0, 0), BackgroundTransparency = 1, Text = "", ZIndex = 6, Parent = Card })
-
-        for idx, sub in ipairs(options.SubOptions) do
-            local subKey = sub.Key or (flagKey .. "_Sub_" .. tostring(idx))
-            local subState = sub.Default or false
-            self.Flags[subKey] = subState
-            local sy = ((idx - 1) * subRowH) + 5
-
-            Create("TextLabel", { Size = UDim2.new(1, -64, 0, subRowH - 4), Position = UDim2.new(0, 10, 0, sy), BackgroundTransparency = 1, Text = sub.Label or ("Option " .. tostring(idx)), Font = Enum.Font.GothamSemibold, TextSize = isMobile and 10.5 or 10, TextColor3 = Theme.PureWhite, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7, Parent = SubDrawer })
-
-            local sTrackW = isMobile and 38 or 34
-            local sTrackH = isMobile and 20 or 18
-            local sTrack = Create("TextButton", { Size = UDim2.new(0, sTrackW, 0, sTrackH), Position = UDim2.new(1, -(sTrackW + 8), 0, sy + math.floor((subRowH - 4 - sTrackH) * 0.5)), BackgroundColor3 = subState and Theme.RoyalAmethyst or Theme.ObsidianCard, Text = "", ZIndex = 8, Parent = SubDrawer })
-            AddCorner(sTrack, math.floor(sTrackH * 0.5)); AddStroke(sTrack, subState and Theme.PurpleAccent or Theme.BorderSubtle, 1, 0.25)
-            local sKnobSz = isMobile and 14 or 12
-            local sKnobOff = math.floor((sTrackH - sKnobSz) * 0.5)
-            local sKnob = Create("Frame", { Size = UDim2.new(0, sKnobSz, 0, sKnobSz), Position = subState and UDim2.new(1, -(sKnobSz + sKnobOff), 0.5, -sKnobSz * 0.5) or UDim2.new(0, sKnobOff, 0.5, -sKnobSz * 0.5), BackgroundColor3 = subState and Theme.PureWhite or Theme.TextSecondary, ZIndex = 9, Parent = sTrack })
-            AddCorner(sKnob, math.floor(sKnobSz * 0.5))
-
-            sTrack.MouseButton1Click:Connect(function()
-                local nextVal = not self.Flags[subKey]
-                self.Flags[subKey] = nextVal
-                TweenService:Create(sTrack, TweenInfo.new(0.16), { BackgroundColor3 = nextVal and Theme.RoyalAmethyst or Theme.ObsidianCard }):Play()
-                TweenService:Create(sKnob, TweenInfo.new(0.16), { Position = nextVal and UDim2.new(1, -(sKnobSz + sKnobOff), 0.5, -sKnobSz * 0.5) or UDim2.new(0, sKnobOff, 0.5, -sKnobSz * 0.5), BackgroundColor3 = nextVal and Theme.PureWhite or Theme.TextSecondary }):Play()
-                if sub.Callback then task.spawn(sub.Callback, nextVal) end
-            end)
-        end
-
-        ClickArea.MouseButton1Click:Connect(function()
-            SubExpanded = not SubExpanded
-            local targetH = SubExpanded and (baseH + subDrawerH + 14) or baseH
-            TweenService:Create(Card, TweenInfo.new(0.2, Enum.EasingStyle.Quad), { Size = UDim2.new(1, 0, 0, targetH) }):Play()
-        end)
-    end
-
-    table.insert(self.FeatureRegistry, { FlagKey = flagKey, RawDesc = rawDesc, Card = Card, DescLabel = DescLabel, Track = Track, Knob = Knob, AccentStrip = AccentStrip, CardStroke = CardStroke, Callback = options.Callback })
-    table.insert(self.SearchRegistry, { Title = string.lower(options.Title), Desc = string.lower(options.Desc or ""), Card = Card })
+    table.insert(self.FeatureRegistry, {
+        FlagKey = flagKey,
+        RawDesc = options.Desc or "",
+        Card = Card,
+        DescLabel = DescLabel,
+        Track = Track,
+        Knob = Knob,
+        CardStroke = CardStroke,
+        Callback = options.Callback,
+    })
+    table.insert(self.SearchRegistry, {
+        Title = string.lower(tostring(options.Title or "")),
+        Desc = string.lower(tostring(options.Desc or "")),
+        Card = Card,
+    })
 
     return Card
 end
