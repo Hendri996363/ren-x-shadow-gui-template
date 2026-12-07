@@ -7,6 +7,7 @@ Template GUI standalone bergaya dark glass untuk script Lua/Luau. Template ini m
 ## File
 
 - `ren_x_shadow_gui_template_complete.lua` — shell GUI lengkap tanpa feature/demo gameplay bawaan. Dashboard dan seluruh tab siap menerima feature nyata melalui API `AddFeature`; semua feature memakai toggle glass yang konsisten.
+- `REN_X_SHADOW_clean_v4_integrated.lua` — GUI clean v4 pengguna dengan tab `Elements` terintegrasi memakai API `uiLib` yang sudah ada. File ini mempertahankan callback GUI asli dan menambahkan preview slide toggle, toggle select, locked state, status card, serta feature guide.
 
 ## Fitur UI
 
@@ -15,6 +16,7 @@ Template GUI standalone bergaya dark glass untuk script Lua/Luau. Template ini m
 - Search bar untuk menyaring feature card berdasarkan title dan description.
 - Feature card full-width yang nyaman untuk mobile.
 - Liquid-glass treatment pada semua feature card, toggle, select, locked badge, dan slider.
+- GUI clean v4 memiliki tab `Elements` untuk preview komponen tanpa mengubah logic farming, combat, teleport, atau event.
 - Dashboard hanya digunakan sebagai overview; feature runtime didaftarkan oleh script pemanggil.
 - Toggle Wofly-style yang konsisten di seluruh tab: baris glass gelap, judul/deskripsi di kiri, dan switch kecil di kanan.
 - Minimize window ke floating logo, drag window, notifikasi, dan API global untuk menambah feature.
