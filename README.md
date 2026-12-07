@@ -201,7 +201,15 @@ Baca pilihan terakhir dengan:
 local selected = GUI:GetSelect("VehicleValue", "Sedan")
 ```
 
-Template runtime tidak merender toggle/card contoh, nested toggle, VIP card, atau slider demo. Script pemanggil dapat mendaftarkan feature nyata melalui `AddFeature`; semua feature memakai renderer toggle glass yang sama di setiap tab. API runtime difokuskan pada toggle sederhana tanpa nested toggle atau drawer.
+Template runtime tidak merender toggle/card contoh, nested toggle, VIP card, atau slider demo. Script pemanggil dapat mendaftarkan feature nyata melalui `AddFeature`; semua feature memakai renderer toggle glass yang sama di setiap tab. API runtime menyediakan toggle Wofly sederhana, slider, select, locked badge, dan status card tanpa nested toggle atau drawer.
+
+## Komponen Wofly-style
+
+`AddFeature` mendukung `Slider`, `Select`, dan `Locked` pada baris glass yang sama. `AddStatusCard` digunakan untuk status dengan title, description, dan nilai status. Tidak ada renderer card lama atau nested toggle.
+
+```lua
+GUI:AddStatusCard({ Tab = "Main", Title = "System Status", Desc = "Semua sistem siap.", Status = "100/100" })
+```
 
 ## Sub-option
 
