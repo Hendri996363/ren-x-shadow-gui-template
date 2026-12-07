@@ -14,6 +14,7 @@ Template GUI standalone bergaya dark glass untuk script Lua/Luau. Template ini m
 - Sidebar: Dashboard, Elements, Main, Visuals, Combat, Misc, Config, Config & UI.
 - Search bar untuk menyaring feature card berdasarkan title dan description.
 - Feature card full-width yang nyaman untuk mobile.
+- Liquid-glass treatment pada semua feature card, toggle, select, locked badge, dan slider.
 - Dashboard hanya digunakan sebagai overview; feature runtime didaftarkan oleh script pemanggil.
 - Toggle Wofly-style yang konsisten di seluruh tab: baris glass gelap, judul/deskripsi di kiri, dan switch kecil di kanan.
 - Minimize window ke floating logo, drag window, notifikasi, dan API global untuk menambah feature.
@@ -206,7 +207,7 @@ Tab `Elements` merender contoh toggle, select, locked badge, slider, dan status 
 
 ## Komponen Wofly-style
 
-`AddFeature` mendukung toggle/slide toggle, `Slider`, `Select` (toggle select), dan `Locked` pada baris glass yang sama. `AddStatusCard` digunakan untuk status atau info dengan title, description, dan nilai status. Contoh siap lihat tersedia di tab `Elements`.
+`AddFeature` mendukung toggle/slide toggle, `Slider`, `Select` (toggle select), dan `Locked` pada baris liquid-glass yang sama. `AddStatusCard` digunakan untuk status atau info dengan title, description, dan nilai status. Typography status card dibuat lebih besar agar lebih mudah dibaca di mobile. Contoh siap lihat tersedia di tab `Elements`.
 
 ```lua
 GUI:AddStatusCard({ Tab = "Main", Title = "System Status", Desc = "Semua sistem siap.", Status = "100/100" })

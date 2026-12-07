@@ -1297,11 +1297,25 @@ function RenxShadow:AddFeature(options)
     local cardH = mode == "slider" and 82 or 58
     local Card = Create("Frame", {
         Name = tostring(options.Title or flagKey), Size = UDim2.new(1, 0, 0, cardH),
-        BackgroundColor3 = Color3.fromRGB(25, 27, 36), BackgroundTransparency = 0.08,
+        BackgroundColor3 = Theme.ObsidianPanel, BackgroundTransparency = 0.24,
         BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 5, Parent = column,
     })
     AddCorner(Card, 12)
-    local CardStroke = AddStroke(Card, Color3.fromRGB(67, 70, 84), 1, 0.35)
+    Create("UIGradient", {
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(34, 62, 94)),
+            ColorSequenceKeypoint.new(0.48, Theme.ObsidianCard),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(19, 29, 48)),
+        }),
+        Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.22),
+            NumberSequenceKeypoint.new(0.48, 0.08),
+            NumberSequenceKeypoint.new(1, 0.24),
+        }),
+        Rotation = 18,
+        Parent = Card,
+    })
+    local CardStroke = AddStroke(Card, Theme.PurpleMuted, 1.1, 0.28)
     local rightW = mode == "select" and 132 or (mode == "locked" and 86 or 78)
     local TitleLabel = Create("TextLabel", {
         Size = UDim2.new(1, -(rightW + 34), 0, 19), Position = UDim2.new(0, 16, 0, 8),
@@ -1325,11 +1339,12 @@ function RenxShadow:AddFeature(options)
     if mode == "locked" then
         local Badge = Create("TextButton", {
             Name = "LockedBadge", Size = UDim2.new(0, 78, 0, 28),
-            Position = UDim2.new(1, -94, 0.5, -14), BackgroundColor3 = Color3.fromRGB(53, 55, 66),
+            Position = UDim2.new(1, -94, 0.5, -14), BackgroundColor3 = Theme.ObsidianVoid,
+            BackgroundTransparency = 0.16,
             Text = tostring(options.LockedText or "Locked"), Font = Enum.Font.GothamBold, TextSize = 10,
             TextColor3 = Color3.fromRGB(178, 180, 193), AutoButtonColor = false, ZIndex = 7, Parent = Card,
         })
-        AddCorner(Badge, 14); AddStroke(Badge, Color3.fromRGB(91, 94, 110), 1, 0.22)
+        AddCorner(Badge, 14); AddStroke(Badge, Theme.PurpleMuted, 1, 0.16)
         Badge.MouseButton1Click:Connect(function() RenxShadow:Notify(options.Title or "Feature", options.LockedDesc or "This feature is locked.", 2) end)
     elseif mode == "select" then
         local values = selectCfg.Options or selectCfg.Values or {}
@@ -1338,11 +1353,11 @@ function RenxShadow:AddFeature(options)
         self.Values[selectKey] = selected
         local SelectButton = Create("TextButton", {
             Name = "SelectButton", Size = UDim2.new(0, 122, 0, 28), Position = UDim2.new(1, -138, 0.5, -14),
-            BackgroundColor3 = Color3.fromRGB(55, 57, 70), Text = tostring(selected) .. "  v",
+            BackgroundColor3 = Theme.ObsidianVoid, BackgroundTransparency = 0.12, Text = tostring(selected) .. "  v",
             Font = Enum.Font.GothamSemibold, TextSize = 9, TextColor3 = Color3.fromRGB(239, 240, 247),
             TextTruncate = Enum.TextTruncate.AtEnd, AutoButtonColor = false, ZIndex = 7, Parent = Card,
         })
-        AddCorner(SelectButton, 8); AddStroke(SelectButton, Color3.fromRGB(91, 94, 110), 1, 0.22)
+        AddCorner(SelectButton, 8); AddStroke(SelectButton, Theme.PurpleMuted, 1, 0.16)
         SelectButton.MouseButton1Click:Connect(function()
             if #values == 0 then return end
             local idx = 1
@@ -1365,10 +1380,11 @@ function RenxShadow:AddFeature(options)
         })
         local Bar = Create("TextButton", {
             Name = "SliderBar", Size = UDim2.new(1, -32, 0, 8), Position = UDim2.new(0, 16, 0, 57),
-            BackgroundColor3 = Color3.fromRGB(60, 62, 74), Text = "", AutoButtonColor = false, ZIndex = 7, Parent = Card,
+            BackgroundColor3 = Theme.ObsidianVoid, BackgroundTransparency = 0.1,
+            Text = "", AutoButtonColor = false, ZIndex = 7, Parent = Card,
         })
         AddCorner(Bar, 4)
-        local Fill = Create("Frame", { Size = UDim2.new(math.clamp((value - minV) / math.max(maxV - minV, 0.001), 0, 1), 0, 1, 0), BackgroundColor3 = Color3.fromRGB(132, 108, 190), BorderSizePixel = 0, ZIndex = 8, Parent = Bar })
+        local Fill = Create("Frame", { Size = UDim2.new(math.clamp((value - minV) / math.max(maxV - minV, 0.001), 0, 1), 0, 1, 0), BackgroundColor3 = Theme.PurpleAccent, BackgroundTransparency = 0.08, BorderSizePixel = 0, ZIndex = 8, Parent = Bar })
         AddCorner(Fill, 4)
         local dragging = false
         local function setSliderFromX(x)
@@ -1392,16 +1408,17 @@ function RenxShadow:AddFeature(options)
         Track = Create("TextButton", {
             Name = "WoflyToggle", Size = UDim2.new(0, trackW, 0, trackH),
             Position = UDim2.new(1, -(trackW + 16), 0.5, -(trackH * 0.5)),
-            BackgroundColor3 = enabled and Color3.fromRGB(111, 91, 165) or Color3.fromRGB(67, 69, 82),
+            BackgroundColor3 = enabled and Theme.RoyalAmethyst or Theme.ObsidianVoid,
+            BackgroundTransparency = enabled and 0.08 or 0.16,
             BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 7, Parent = Card,
         })
-        AddCorner(Track, 14); AddStroke(Track, enabled and Color3.fromRGB(157, 139, 216) or Color3.fromRGB(91, 94, 110), 1, 0.22)
+        AddCorner(Track, 14); AddStroke(Track, enabled and Theme.PurpleAccent or Theme.PurpleMuted, 1, 0.16)
         local knobSz, knobPad = 20, 4
         Knob = Create("Frame", { Name = "Knob", Size = UDim2.new(0, knobSz, 0, knobSz), Position = enabled and UDim2.new(1, -(knobSz + knobPad), 0.5, -10) or UDim2.new(0, knobPad, 0.5, -10), BackgroundColor3 = Color3.fromRGB(232, 233, 241), BorderSizePixel = 0, ZIndex = 8, Parent = Track })
         AddCorner(Knob, 10)
         Track.MouseButton1Click:Connect(function()
             enabled = not enabled; self.Flags[flagKey] = enabled
-            TweenService:Create(Track, TweenInfo.new(0.16), { BackgroundColor3 = enabled and Color3.fromRGB(111, 91, 165) or Color3.fromRGB(67, 69, 82) }):Play()
+            TweenService:Create(Track, TweenInfo.new(0.16), { BackgroundColor3 = enabled and Theme.RoyalAmethyst or Theme.ObsidianVoid, BackgroundTransparency = enabled and 0.08 or 0.16 }):Play()
             TweenService:Create(Knob, TweenInfo.new(0.16), { Position = enabled and UDim2.new(1, -(knobSz + knobPad), 0.5, -10) or UDim2.new(0, knobPad, 0.5, -10) }):Play()
             fire(enabled)
         end)
@@ -1416,11 +1433,13 @@ function RenxShadow:AddStatusCard(options)
     options = options or {}
     local tabObj = self.Tabs[options.Tab or "Main"]
     if not tabObj or not tabObj.Left then return end
-    local Card = Create("Frame", { Name = options.Title or "Status", Size = UDim2.new(1, 0, 0, 64), BackgroundColor3 = Color3.fromRGB(25, 27, 36), BackgroundTransparency = 0.08, BorderSizePixel = 0, ZIndex = 5, Parent = tabObj.Left })
-    AddCorner(Card, 12); AddStroke(Card, Color3.fromRGB(67, 70, 84), 1, 0.35)
-    Create("TextLabel", { Size = UDim2.new(1, -100, 0, 20), Position = UDim2.new(0, 16, 0, 8), BackgroundTransparency = 1, Text = tostring(options.Title or "System Status"), Font = Enum.Font.GothamSemibold, TextSize = 11, TextColor3 = Color3.fromRGB(245, 245, 250), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 6, Parent = Card })
-    Create("TextLabel", { Size = UDim2.new(1, -32, 0, 18), Position = UDim2.new(0, 16, 0, 31), BackgroundTransparency = 1, Text = tostring(options.Desc or options.Status or "Ready"), Font = Enum.Font.Gotham, TextSize = 9.5, TextColor3 = Color3.fromRGB(164, 166, 180), TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 6, Parent = Card })
-    Create("TextLabel", { Size = UDim2.new(0, 72, 0, 20), Position = UDim2.new(1, -88, 0, 8), BackgroundTransparency = 1, Text = tostring(options.Status or "READY"), Font = Enum.Font.GothamBold, TextSize = 9, TextColor3 = Color3.fromRGB(160, 140, 220), TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 6, Parent = Card })
+    local Card = Create("Frame", { Name = options.Title or "Status", Size = UDim2.new(1, 0, 0, 74), BackgroundColor3 = Theme.ObsidianPanel, BackgroundTransparency = 0.20, BorderSizePixel = 0, ZIndex = 5, Parent = tabObj.Left })
+    AddCorner(Card, 12)
+    Create("UIGradient", { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(34, 62, 94)), ColorSequenceKeypoint.new(0.5, Theme.ObsidianCard), ColorSequenceKeypoint.new(1, Color3.fromRGB(19, 29, 48)) }), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.20), NumberSequenceKeypoint.new(0.5, 0.06), NumberSequenceKeypoint.new(1, 0.22) }), Rotation = 18, Parent = Card })
+    AddStroke(Card, Theme.PurpleMuted, 1.1, 0.24)
+    Create("TextLabel", { Size = UDim2.new(1, -112, 0, 23), Position = UDim2.new(0, 16, 0, 9), BackgroundTransparency = 1, Text = tostring(options.Title or "System Status"), Font = Enum.Font.GothamSemibold, TextSize = isMobile and 14 or 13, TextColor3 = Color3.fromRGB(245, 245, 250), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 6, Parent = Card })
+    Create("TextLabel", { Size = UDim2.new(1, -32, 0, 20), Position = UDim2.new(0, 16, 0, 37), BackgroundTransparency = 1, Text = tostring(options.Desc or options.Status or "Ready"), Font = Enum.Font.Gotham, TextSize = isMobile and 11.5 or 10.5, TextColor3 = Color3.fromRGB(181, 192, 210), TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 6, Parent = Card })
+    Create("TextLabel", { Size = UDim2.new(0, 82, 0, 22), Position = UDim2.new(1, -98, 0, 10), BackgroundTransparency = 1, Text = tostring(options.Status or "READY"), Font = Enum.Font.GothamBold, TextSize = isMobile and 10.5 or 10, TextColor3 = Theme.PurpleAccent, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 6, Parent = Card })
     return Card
 end
 
