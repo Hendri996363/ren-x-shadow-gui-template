@@ -167,6 +167,8 @@ GUI:AddFeature({
 
 Parameter slider: `Key`, `Label`, `Min`, `Max`, `Step`, `Default`, dan `OnChanged`.
 
+Pada versi terbaru, slider bisa dioperasikan dengan tiga cara: geser track menggunakan mouse, sentuh/geser track pada perangkat mobile, atau gunakan tombol `-` dan `+`. Nilai akan mengikuti `Step`, lalu dibatasi otomatis antara `Min` dan `Max`.
+
 Baca nilai terakhir dengan:
 
 ```lua

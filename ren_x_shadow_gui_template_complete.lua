@@ -1536,11 +1536,22 @@ function RenxShadow:AddFeature(options)
             local Plus = Create("TextButton", { Size = UDim2.new(0, btnW, 0, btnH), Position = UDim2.new(1, -(btnW + 8), 0, yPos + 18), BackgroundColor3 = Theme.ObsidianCard, Text = "+", Font = Enum.Font.GothamBold, TextSize = 12, TextColor3 = Theme.PurpleAccent, ZIndex = 8, Parent = Drawer })
             AddCorner(Plus, 5)
 
-            local BarBg = Create("Frame", { Size = UDim2.new(1, -(btnW * 2 + 28), 0, 6), Position = UDim2.new(0, 10, 0, yPos + 25), BackgroundColor3 = Theme.ObsidianCard, ZIndex = 7, Parent = Drawer })
+            local BarBg = Create("Frame", { Size = UDim2.new(1, -(btnW * 2 + 28), 0, 6), Position = UDim2.new(0, 10, 0, yPos + 25), BackgroundColor3 = Theme.ObsidianCard, Active = true, ZIndex = 7, Parent = Drawer })
             AddCorner(BarBg, 3)
             local pct = math.clamp((curVal - s.Min) / math.max(s.Max - s.Min, 0.001), 0, 1)
             local BarFill = Create("Frame", { Size = UDim2.new(pct, 0, 1, 0), BackgroundColor3 = Theme.AmethystGlow, ZIndex = 8, Parent = BarBg })
             AddCorner(BarFill, 3)
+            local SliderHitbox = Create("TextButton", {
+                Name = "SliderHitbox",
+                Size = UDim2.new(1, 0, 0, 24),
+                Position = UDim2.new(0, 0, 0.5, -12),
+                BackgroundTransparency = 1,
+                Text = "",
+                AutoButtonColor = false,
+                Active = true,
+                ZIndex = 9,
+                Parent = BarBg
+            })
 
             local function SetVal(nv)
                 curVal = math.clamp(math.floor((nv / s.Step) + 0.5) * s.Step, s.Min, s.Max)
@@ -1551,6 +1562,38 @@ function RenxShadow:AddFeature(options)
                 BarFill.Size = UDim2.new(p, 0, 1, 0)
                 if s.OnChanged then s.OnChanged(curVal) end
             end
+
+            -- Drag support for both mouse and mobile touch. The old slider only
+            -- exposed +/- buttons, so tapping or dragging the track did nothing.
+            local draggingSlider = false
+            local function UpdateSliderFromX(x)
+                local width = BarBg.AbsoluteSize.X
+                if width <= 0 then return end
+                local ratio = math.clamp((x - BarBg.AbsolutePosition.X) / width, 0, 1)
+                SetVal(s.Min + ((s.Max - s.Min) * ratio))
+            end
+            local function BeginSliderDrag(input)
+                draggingSlider = true
+                UpdateSliderFromX(input.Position.X)
+            end
+            SliderHitbox.InputBegan:Connect(function(input)
+                if input.UserInputType == Enum.UserInputType.MouseButton1
+                    or input.UserInputType == Enum.UserInputType.Touch then
+                    BeginSliderDrag(input)
+                end
+            end)
+            UserInputService.InputChanged:Connect(function(input)
+                if draggingSlider and (input.UserInputType == Enum.UserInputType.MouseMovement
+                    or input.UserInputType == Enum.UserInputType.Touch) then
+                    UpdateSliderFromX(input.Position.X)
+                end
+            end)
+            UserInputService.InputEnded:Connect(function(input)
+                if input.UserInputType == Enum.UserInputType.MouseButton1
+                    or input.UserInputType == Enum.UserInputType.Touch then
+                    draggingSlider = false
+                end
+            end)
 
             Minus.MouseButton1Click:Connect(function() SetVal(curVal - s.Step) end)
             Plus.MouseButton1Click:Connect(function() SetVal(curVal + s.Step) end)
