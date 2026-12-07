@@ -7,7 +7,7 @@ Template GUI standalone bergaya dark glass untuk script Lua/Luau. Template ini m
 ## File
 
 - `ren_x_shadow_gui_template.lua` — template dasar yang ringan dengan contoh API minimal.
-- `ren_x_shadow_gui_template_complete.lua` — versi lengkap dengan Dashboard bergaya glass, System Status, contoh Auto Farm toggle, Elements catalog, VIP/Locked card, slider, nested options, dan Config & UI.
+- `ren_x_shadow_gui_template_complete.lua` — versi lengkap dengan Dashboard overview dan tab Main berisi contoh referensi lengkap: System Status 100/100, Auto Farm toggle, VIP/Locked card, serta Unlock VIP Feature. Juga tersedia Elements catalog, slider, nested options, dan Config & UI.
 
 ## Fitur UI
 
@@ -15,6 +15,7 @@ Template GUI standalone bergaya dark glass untuk script Lua/Luau. Template ini m
 - Sidebar: Dashboard, Main, Visuals, Combat, Misc, Config, Elements, Config & UI.
 - Search bar untuk menyaring feature card berdasarkan title dan description.
 - Feature card full-width yang nyaman untuk mobile.
+- Tab Main langsung menampilkan contoh utama seperti pada referensi; Dashboard hanya digunakan sebagai overview.
 - Toggle, slider, sub-option drawer, tag VIP/BETA, progress/status card, dan locked button.
 - Minimize window ke floating logo, drag window, notifikasi, dan API global untuk menambah feature.
 
@@ -97,7 +98,7 @@ Elements
 Config & UI
 ```
 
-Gunakan `Main`, `Visuals`, `Combat`, `Misc`, `Config`, `Elements`, atau `Config & UI` untuk feature baru. `Dashboard` dipakai untuk overview.
+Gunakan `Main`, `Visuals`, `Combat`, `Misc`, `Config`, `Elements`, atau `Config & UI` untuk feature baru. `Dashboard` dipakai untuk overview, sedangkan contoh UI utama ada di `Main`.
 
 ## Menunggu UI siap
 

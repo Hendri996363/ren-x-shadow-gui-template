@@ -1655,7 +1655,7 @@ end)
 -- 9. INITIALIZE COMPLETE EXAMPLE TABS
 -- ============================================================================
 local HomeTab       = RenxShadow:CreateTab("Dashboard", "Overview, status, and release information", 1, true)
-local SurvivorTab   = RenxShadow:CreateTab("Main",      "Main script features",                    2, false)
+local SurvivorTab   = RenxShadow:CreateTab("Main",      "System status and feature examples",                    2, false)
 local VisualsTab    = RenxShadow:CreateTab("Visuals",   "Visual features",                         3, false)
 local KillerTab     = RenxShadow:CreateTab("Combat",    "Combat and action features",              4, false)
 local MiscTab       = RenxShadow:CreateTab("Misc",      "Utilities and automation",                5, false)
@@ -1708,7 +1708,7 @@ RenxShadow.PlayerInfoDescLabel = PlayerInfoDescLabel
 
 
 -- =========================================================================
--- COMPLETE EXAMPLE: dashboard cards matching the glass reference layout.
+-- COMPLETE EXAMPLE: Main tab cards matching the glass reference layout.
 -- These controls are UI-only examples and intentionally do not run gameplay logic.
 -- =========================================================================
 local function AddExampleStatusCard(parent, yPos)
@@ -1719,6 +1719,7 @@ local function AddExampleStatusCard(parent, yPos)
         BackgroundColor3 = Theme.ObsidianCard,
         BackgroundTransparency = 0.10,
         BorderSizePixel = 0,
+        LayoutOrder = (yPos or 0),
         ZIndex = 5,
         Parent = parent
     })
@@ -1776,6 +1777,7 @@ local function AddExampleControlCard(parent, yPos, title, description, locked)
         BackgroundColor3 = Theme.ObsidianCard,
         BackgroundTransparency = locked and 0.30 or 0.08,
         BorderSizePixel = 0,
+        LayoutOrder = (yPos or 0),
         ZIndex = 5,
         Parent = parent
     })
@@ -1861,8 +1863,12 @@ local function AddExampleControlCard(parent, yPos, title, description, locked)
     return Card
 end
 
-AddExampleStatusCard(HomeTab.Page, 244)
-AddExampleControlCard(HomeTab.Page, 308, "Auto Farm", "Default off at startup for safety and anti-crash.", false)
+-- The complete reference examples belong in Main, not Dashboard.
+-- Dashboard remains an overview; Main contains the reusable feature-card examples.
+AddExampleStatusCard(SurvivorTab.Left, -4)
+AddExampleControlCard(SurvivorTab.Left, -3, "Auto Farm", "Default off at startup for safety and anti-crash.", false)
+AddExampleControlCard(SurvivorTab.Left, -2, "VIP Feature", "Example feature card that requires an unlock flow.", true)
+AddExampleControlCard(SurvivorTab.Left, -1, "Unlock VIP Feature", "Example action card for your own entitlement system.", false)
 
 -- Example component catalog: toggle, slider, nested options, VIP tag, and utility.
 RenxShadow:AddFeature({
