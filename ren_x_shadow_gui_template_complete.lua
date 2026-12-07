@@ -1847,7 +1847,20 @@ _G.RenxShadowAddFeature = function(options)
     return RenxShadow:AddFeature(options)
 end
 
--- Feature runtime didaftarkan oleh script pemanggil setelah API siap.
+-- Contoh toggle modern: memakai renderer glass utama seperti referensi Wofly.
+-- Tidak memiliki nested toggle, drawer, atau card manual tambahan.
+RenxShadow:AddFeature({
+    Tab = "Main",
+    Title = "Example Toggle",
+    Desc = "Contoh toggle glass modern untuk menguji callback GUI.",
+    Flag = "TemplateExampleToggle",
+    Default = false,
+    Callback = function(enabled)
+        RenxShadow:Notify("Example Toggle", enabled and "Enabled" or "Disabled", 1.5)
+    end,
+})
+
+-- Feature runtime tambahan didaftarkan oleh script pemanggil setelah API siap.
 
 -- Dashboard dibuka saat template selesai dijalankan.
 for _, tab in pairs(RenxShadow.Tabs) do
