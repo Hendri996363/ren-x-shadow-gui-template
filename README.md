@@ -6,7 +6,6 @@ Template GUI standalone bergaya dark glass untuk script Lua/Luau. Template ini m
 
 ## File
 
-- `ren_x_shadow_gui_template.lua` — template dasar yang ringan dengan contoh API minimal.
 - `ren_x_shadow_gui_template_complete.lua` — versi lengkap dengan Dashboard overview dan tab Main berisi contoh referensi lengkap: System Status 100/100, Auto Farm toggle, VIP/Locked card, serta Unlock VIP Feature. Juga tersedia Elements catalog, slider, nested options, dan Config & UI.
 
 ## Fitur UI
@@ -21,7 +20,7 @@ Template GUI standalone bergaya dark glass untuk script Lua/Luau. Template ini m
 
 ## Cara menjalankan
 
-Salin isi salah satu file Lua ke executor yang Anda gunakan. Versi complete direkomendasikan untuk melihat seluruh contoh UI.
+Salin isi file `ren_x_shadow_gui_template_complete.lua` ke executor yang Anda gunakan. File ini adalah versi lengkap dan menjadi satu-satunya template yang dipelihara.
 
 Jika file berada di repository ini, URL raw-nya berbentuk:
 
