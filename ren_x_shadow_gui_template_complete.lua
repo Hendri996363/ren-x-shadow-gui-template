@@ -1862,12 +1862,13 @@ RenxShadow:AddFeature({
 
 -- Feature runtime tambahan didaftarkan oleh script pemanggil setelah API siap.
 
--- Dashboard dibuka saat template selesai dijalankan.
+-- Main dibuka saat template selesai dijalankan agar Example Toggle dan
+-- feature yang didaftarkan script pemanggil langsung terlihat.
 for _, tab in pairs(RenxShadow.Tabs) do
     tab.Active = false
     tab.Page.Visible = false
 end
-HomeTab.Active = true
-HomeTab.Page.Visible = true
-HomeTab.Button.BackgroundTransparency = 0.08
+SurvivorTab.Active = true
+SurvivorTab.Page.Visible = true
+SurvivorTab.Button.BackgroundTransparency = 0.08
 _G.RenxShadowGUIReady = true
