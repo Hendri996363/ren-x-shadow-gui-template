@@ -208,6 +208,7 @@ local RenxShadow = {
     FeatureRegistry = {},
     Flags = {},
     Sliders = {},
+    Values = {},
     Loops = {},
     Tabs = {},
     SearchRegistry = {}
@@ -257,6 +258,11 @@ function RenxShadow:GetValue(sliderKey, fallback)
         return entry
     end
     return fallback or 10
+end
+
+function RenxShadow:GetSelect(selectKey, fallback)
+    local value = self.Values and self.Values[selectKey]
+    return value ~= nil and value or fallback
 end
 
 function RenxShadow:Notify(title, text, duration)
@@ -1283,7 +1289,10 @@ function RenxShadow:AddFeature(options)
     local flagKey = options.Flag or options.Title
     local hasSliders = options.Sliders and #options.Sliders > 0
     local hasSubOptions = options.SubOptions and #options.SubOptions > 0
-    local hasExpand = hasSliders or hasSubOptions
+    local selectConfig = options.Select
+    local selectOptions = selectConfig and (selectConfig.Options or selectConfig.Values or selectConfig) or nil
+    local hasSelect = type(selectOptions) == "table" and #selectOptions > 0
+    local hasExpand = hasSliders or hasSubOptions or hasSelect
     local baseH = isMobile and 78 or 72
 
     self.Flags[flagKey] = options.Default or false
@@ -1480,6 +1489,32 @@ function RenxShadow:AddFeature(options)
         if options.Callback then task.spawn(options.Callback, newState) end
     end)
 
+    local SelectButton
+    local selectedValue
+    if hasSelect then
+        Track.Visible = false
+        selectedValue = selectConfig.Default or selectOptions[1]
+        self.Values = self.Values or {}
+        local selectKey = selectConfig.Key or (flagKey .. "_Select")
+        self.Values[selectKey] = selectedValue
+        SelectButton = Create("TextButton", {
+            Name = "SelectButton",
+            Size = UDim2.new(0, isMobile and 132 or 150, 0, trackH + 8),
+            Position = UDim2.new(1, -(isMobile and 140 or 158), 0, 9),
+            BackgroundColor3 = Theme.ObsidianVoid,
+            Text = tostring(selectedValue) .. "  v",
+            Font = Enum.Font.GothamSemibold,
+            TextSize = isMobile and 10 or 9,
+            TextColor3 = Theme.PureWhite,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+            AutoButtonColor = false,
+            ZIndex = 7,
+            Parent = Card
+        })
+        AddCorner(SelectButton, 8)
+        AddStroke(SelectButton, Theme.BorderSubtle, 1, 0.25)
+    end
+
     if hasExpand then
         local Expanded = false
         local ExpandBtn = Create("TextButton", {
@@ -1500,7 +1535,9 @@ function RenxShadow:AddFeature(options)
         local subRowH = isMobile and 38 or 34
         local sliderCount = hasSliders and #options.Sliders or 0
         local subCount    = hasSubOptions and #options.SubOptions or 0
-        local drawerHeight = (sliderCount * rowH) + (subCount * subRowH) + 10
+        local selectRowH = isMobile and 34 or 30
+        local selectCount = hasSelect and #selectOptions or 0
+        local drawerHeight = (sliderCount * rowH) + (subCount * subRowH) + (selectCount * selectRowH) + 10
         local Drawer = Create("Frame", {
             Size = UDim2.new(1, -16, 0, drawerHeight),
             Position = UDim2.new(0, 8, 0, baseH + 6),
@@ -1588,6 +1625,11 @@ function RenxShadow:AddFeature(options)
                     UpdateSliderFromX(input.Position.X)
                 end
             end)
+            UserInputService.TouchMoved:Connect(function(input)
+                if draggingSlider then
+                    UpdateSliderFromX(input.Position.X)
+                end
+            end)
             UserInputService.InputEnded:Connect(function(input)
                 if input.UserInputType == Enum.UserInputType.MouseButton1
                     or input.UserInputType == Enum.UserInputType.Touch then
@@ -1599,12 +1641,47 @@ function RenxShadow:AddFeature(options)
             Plus.MouseButton1Click:Connect(function() SetVal(curVal + s.Step) end)
         end
 
+        if hasSelect then
+            local selectKey = selectConfig.Key or (flagKey .. "_Select")
+            local function ChooseSelect(value)
+                selectedValue = value
+                self.Values[selectKey] = value
+                SelectButton.Text = tostring(value) .. "  v"
+                if selectConfig.Callback then task.spawn(selectConfig.Callback, value) end
+            end
+            for idx, value in ipairs(selectOptions) do
+                local optionButton = Create("TextButton", {
+                    Size = UDim2.new(1, -20, 0, selectRowH - 5),
+                    Position = UDim2.new(0, 10, 0, (sliderCount * rowH) + (idx - 1) * selectRowH + 5),
+                    BackgroundColor3 = Theme.ObsidianCard,
+                    Text = tostring(value),
+                    Font = Enum.Font.GothamSemibold,
+                    TextSize = isMobile and 10 or 9,
+                    TextColor3 = value == selectedValue and Theme.PureWhite or Theme.TextSecondary,
+                    TextXAlignment = Enum.TextXAlignment.Left,
+                    AutoButtonColor = false,
+                    ZIndex = 8,
+                    Parent = Drawer
+                })
+                AddCorner(optionButton, 6)
+                optionButton.MouseButton1Click:Connect(function()
+                    ChooseSelect(value)
+                    for _, child in ipairs(Drawer:GetChildren()) do
+                        if child:IsA("TextButton") and child ~= SelectButton then
+                            child.TextColor3 = Theme.TextSecondary
+                        end
+                    end
+                    optionButton.TextColor3 = Theme.PureWhite
+                end)
+            end
+        end
+
         if hasSubOptions then
             for idx, sub in ipairs(options.SubOptions) do
                 local subKey = sub.Key or (flagKey .. "_Sub_" .. tostring(idx))
                 local subState2 = sub.Default or false
                 self.Flags[subKey] = subState2
-                local sy2 = (sliderCount * rowH) + ((idx - 1) * subRowH) + 5
+                local sy2 = (sliderCount * rowH) + (selectCount * selectRowH) + ((idx - 1) * subRowH) + 5
 
                 Create("TextLabel", { Size = UDim2.new(1, -64, 0, subRowH - 4), Position = UDim2.new(0, 10, 0, sy2), BackgroundTransparency = 1, Text = sub.Label or ("Option " .. tostring(idx)), Font = Enum.Font.GothamSemibold, TextSize = isMobile and 10.5 or 10, TextColor3 = Theme.PureWhite, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7, Parent = Drawer })
 
@@ -1637,6 +1714,9 @@ function RenxShadow:AddFeature(options)
 
         ExpandBtn.MouseButton1Click:Connect(ToggleCardExpand)
         CardExpandArea.MouseButton1Click:Connect(ToggleCardExpand)
+        if SelectButton then
+            SelectButton.MouseButton1Click:Connect(ToggleCardExpand)
+        end
 
     elseif hasSubOptions then
         local SubExpanded = false
@@ -1927,11 +2007,19 @@ RenxShadow:AddFeature({
     }
 })
 RenxShadow:AddFeature({
-    Tab = "Elements", Title = "VIP Feature", Desc = "Example premium card with nested settings.",
-    Tag = "VIP", Flag = "ExampleVIP", Default = false,
-    SubOptions = {
-        { Key = "ExampleVIPSafe", Label = "Safe mode", Default = true },
-        { Key = "ExampleVIPNotify", Label = "Notifications", Default = false }
+    Tab = "Elements", Title = "VIP Feature", Desc = "Example premium card without the old nested toggle.",
+    Tag = "VIP", Flag = "ExampleVIP", Default = false
+})
+RenxShadow:AddFeature({
+    Tab = "Elements", Title = "Vehicle Select", Desc = "Example dropdown selection for a vehicle or mode.",
+    Flag = "ExampleVehicleSelect", Default = false,
+    Select = {
+        Key = "ExampleVehicle",
+        Default = "Sedan",
+        Options = { "Sedan", "SUV", "Motorcycle", "Truck" },
+        Callback = function(value)
+            RenxShadow:Notify("Vehicle Select", "Selected: " .. tostring(value), 1.5)
+        end
     }
 })
 RenxShadow:AddFeature({
@@ -1971,18 +2059,7 @@ _G.RenxShadowAddFeature = function(options)
     return RenxShadow:AddFeature(options)
 end
 
--- Contoh kartu yang aman untuk dihapus atau diganti.
-RenxShadow:AddFeature({
-    Tab = "Main", Side = "Left", Title = "Example Toggle",
-    Desc = "Replace this card with your own script feature.",
-    Flag = "TemplateExampleToggle", Default = false,
-    Callback = function(enabled)
-        RenxShadow:Notify("Template", enabled and "Example enabled" or "Example disabled", 2)
-    end,
-    SubOptions = {
-        { Key = "TemplateExampleSub", Label = "Example sub-option", Default = false }
-    }
-})
+-- Contoh slider dan utility tetap disediakan tanpa toggle/sub-option lama.
 RenxShadow:AddFeature({
     Tab = "Visuals", Side = "Left", Title = "Example Slider",
     Desc = "A full-width 3D/HDR feature card with slider controls.",

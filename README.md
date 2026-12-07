@@ -6,7 +6,7 @@ Template GUI standalone bergaya dark glass untuk script Lua/Luau. Template ini m
 
 ## File
 
-- `ren_x_shadow_gui_template_complete.lua` — versi lengkap dengan Dashboard overview dan tab Main berisi contoh referensi lengkap: System Status 100/100, Auto Farm toggle, VIP/Locked card, serta Unlock VIP Feature. Juga tersedia Elements catalog, slider, nested options, dan Config & UI.
+- `ren_x_shadow_gui_template_complete.lua` — versi lengkap dengan Dashboard overview dan tab Main berisi contoh referensi lengkap: System Status 100/100, Auto Farm toggle, VIP/Locked card, serta Unlock VIP Feature. Juga tersedia Elements catalog, slider, Select dropdown, dan Config & UI.
 
 ## Fitur UI
 
@@ -15,7 +15,7 @@ Template GUI standalone bergaya dark glass untuk script Lua/Luau. Template ini m
 - Search bar untuk menyaring feature card berdasarkan title dan description.
 - Feature card full-width yang nyaman untuk mobile.
 - Tab Main langsung menampilkan contoh utama seperti pada referensi; Dashboard hanya digunakan sebagai overview.
-- Toggle, slider, sub-option drawer, tag VIP/BETA, progress/status card, dan locked button.
+- Toggle, slider drag, Select dropdown, sub-option drawer untuk kompatibilitas API, tag VIP/BETA, progress/status card, dan locked button.
 - Minimize window ke floating logo, drag window, notifikasi, dan API global untuk menambah feature.
 
 ## Cara menjalankan
@@ -166,13 +166,43 @@ GUI:AddFeature({
 
 Parameter slider: `Key`, `Label`, `Min`, `Max`, `Step`, `Default`, dan `OnChanged`.
 
-Pada versi terbaru, slider bisa dioperasikan dengan tiga cara: geser track menggunakan mouse, sentuh/geser track pada perangkat mobile, atau gunakan tombol `-` dan `+`. Nilai akan mengikuti `Step`, lalu dibatasi otomatis antara `Min` dan `Max`.
+Pada versi terbaru, slider bisa dioperasikan dengan tiga cara: geser track menggunakan mouse, sentuh/geser track pada perangkat mobile, atau gunakan tombol `-` dan `+`. Drag mobile memakai event touch-move global agar tetap mengikuti jari walaupun input berpindah dari hitbox slider. Nilai akan mengikuti `Step`, lalu dibatasi otomatis antara `Min` dan `Max`.
 
 Baca nilai terakhir dengan:
 
 ```lua
 local value = GUI:GetValue("SpeedValue", 25)
 ```
+
+## Select dropdown
+
+Versi complete menyediakan Select dropdown reusable. Contoh ini membuka drawer pilihan saat tombol nilai atau panah ditekan:
+
+```lua
+GUI:AddFeature({
+    Tab = "Elements",
+    Title = "Vehicle Select",
+    Desc = "Pilih salah satu opsi.",
+    Flag = "VehicleSelect",
+    Default = false,
+    Select = {
+        Key = "VehicleValue",
+        Default = "Sedan",
+        Options = { "Sedan", "SUV", "Motorcycle", "Truck" },
+        Callback = function(value)
+            print("Pilihan:", value)
+        end,
+    },
+})
+```
+
+Baca pilihan terakhir dengan:
+
+```lua
+local selected = GUI:GetSelect("VehicleValue", "Sedan")
+```
+
+Contoh `Example Toggle` lama dan nested toggle duplikat sudah dihapus dari template complete. `SubOptions` tetap didukung untuk kompatibilitas integrasi lama, tetapi tidak lagi dipakai oleh contoh utama.
 
 ## Sub-option
 
