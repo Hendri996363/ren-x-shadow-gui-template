@@ -84,7 +84,7 @@ _G.RenxShadowAddFeature({
 })
 ```
 
-Tab yang tersedia pada versi complete (tanpa feature demo bawaan):
+Tab yang tersedia pada versi complete (tanpa feature demo bawaan maupun tab Elements legacy):
 
 ```text
 Dashboard
@@ -93,7 +93,6 @@ Visuals
 Combat
 Misc
 Config
-Elements
 Config & UI
 ```
 

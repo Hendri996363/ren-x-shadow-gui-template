@@ -1785,7 +1785,6 @@ local VisualsTab    = RenxShadow:CreateTab("Visuals",   "Visual features",      
 local KillerTab     = RenxShadow:CreateTab("Combat",    "Combat and action features",              4, false)
 local MiscTab       = RenxShadow:CreateTab("Misc",      "Utilities and automation",                5, false)
 local ConfigTab     = RenxShadow:CreateTab("Config",    "UI scaling and session settings",         6, false)
-local ElementsTab   = RenxShadow:CreateTab("Elements",  "Reusable controls", 7, false)
 local ConfigUITab   = RenxShadow:CreateTab("Config & UI", "Theme, layout, and interface settings", 8, false)
 
 -- ============================================================================
