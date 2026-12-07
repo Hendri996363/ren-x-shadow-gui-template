@@ -1,12 +1,12 @@
 # REN X SHADOW GUI Template
 
-Template GUI standalone bergaya dark glass untuk script Lua/Luau. Template ini menyediakan shell UI reusable—dashboard, sidebar, search, tab, card, toggle, slider, sub-option, locked/VIP example, notification, minimize/floating dock, drag window, dan konfigurasi tampilan.
+Template GUI standalone bergaya dark glass untuk script Lua/Luau. Template ini menyediakan shell UI reusable—dashboard, sidebar, search, tab, toggle glass, slider, sub-option kompatibilitas, notification, minimize/floating dock, drag window, dan konfigurasi tampilan.
 
 > **Penting:** Template ini hanya berisi UI dan contoh callback. Tidak ada logic gameplay, ESP, aimbot, remote event, farming, combat automation, atau fitur game-specific di dalam template.
 
 ## File
 
-- `ren_x_shadow_gui_template_complete.lua` — versi lengkap dengan Dashboard overview dan tab Main berisi contoh referensi lengkap: System Status 100/100, Auto Farm toggle, VIP/Locked card, serta Unlock VIP Feature. Juga tersedia Elements catalog, slider, Select dropdown, dan Config & UI.
+- `ren_x_shadow_gui_template_complete.lua` — shell GUI lengkap tanpa feature/demo gameplay bawaan. Dashboard dan seluruh tab siap menerima feature nyata melalui API `AddFeature`; semua feature memakai toggle glass yang konsisten.
 
 ## Fitur UI
 
@@ -14,7 +14,7 @@ Template GUI standalone bergaya dark glass untuk script Lua/Luau. Template ini m
 - Sidebar: Dashboard, Main, Visuals, Combat, Misc, Config, Elements, Config & UI.
 - Search bar untuk menyaring feature card berdasarkan title dan description.
 - Feature card full-width yang nyaman untuk mobile.
-- Tab Main langsung menampilkan contoh utama seperti pada referensi; Dashboard hanya digunakan sebagai overview.
+- Dashboard hanya digunakan sebagai overview; feature runtime didaftarkan oleh script pemanggil.
 - Toggle baru yang konsisten dengan contoh di tab Main pada seluruh feature card, slider drag, Select dropdown, sub-option drawer untuk kompatibilitas API, tag VIP/BETA, progress/status card, dan locked button.
 - Minimize window ke floating logo, drag window, notifikasi, dan API global untuk menambah feature.
 
@@ -84,7 +84,7 @@ _G.RenxShadowAddFeature({
 })
 ```
 
-Tab yang tersedia pada versi complete:
+Tab yang tersedia pada versi complete (tanpa feature demo bawaan):
 
 ```text
 Dashboard
@@ -97,7 +97,7 @@ Elements
 Config & UI
 ```
 
-Gunakan `Main`, `Visuals`, `Combat`, `Misc`, `Config`, `Elements`, atau `Config & UI` untuk feature baru. `Dashboard` dipakai untuk overview, sedangkan contoh UI utama ada di `Main`.
+Gunakan `Main`, `Visuals`, `Combat`, `Misc`, `Config`, `Elements`, atau `Config & UI` untuk feature baru. `Dashboard` dipakai untuk overview, dan tidak ada feature contoh yang dirender otomatis.
 
 ## Menunggu UI siap
 
@@ -202,7 +202,7 @@ Baca pilihan terakhir dengan:
 local selected = GUI:GetSelect("VehicleValue", "Sedan")
 ```
 
-Contoh `Example Toggle` lama dan nested toggle duplikat sudah dihapus dari template complete. Semua tab yang memakai `AddFeature` sekarang menggunakan toggle baru yang sama seperti di `Main`; tidak ada lagi renderer toggle lama di `Elements`, `Misc`, `Config & UI`, `Visuals`, atau `Combat`. `SubOptions` tetap didukung untuk kompatibilitas integrasi lama, tetapi tidak lagi dipakai oleh contoh utama.
+Template runtime tidak merender toggle/card contoh, nested toggle, VIP card, atau slider demo. Script pemanggil dapat mendaftarkan feature nyata melalui `AddFeature`; semua feature memakai renderer toggle glass yang sama di setiap tab. `SubOptions`, slider, dan Select tetap tersedia hanya sebagai API kompatibilitas ketika memang dikirim oleh script pemanggil.
 
 ## Sub-option
 
@@ -230,7 +230,7 @@ GUI:AddFeature({
 })
 ```
 
-## Tag dan VIP example
+## Tag dan status opsional
 
 `Tag` hanya mengubah tampilan card. Sistem entitlement/key tidak termasuk dalam template dan harus dibuat terpisah oleh pemilik script.
 

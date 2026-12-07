@@ -1777,15 +1777,15 @@ SearchBar:GetPropertyChangedSignal("Text"):Connect(function()
 end)
 
 -- ============================================================================
--- 9. INITIALIZE COMPLETE EXAMPLE TABS
+-- 9. INITIALIZE GUI TABS
 -- ============================================================================
 local HomeTab       = RenxShadow:CreateTab("Dashboard", "Overview, status, and release information", 1, true)
-local SurvivorTab   = RenxShadow:CreateTab("Main",      "System status and feature examples",                    2, false)
+local SurvivorTab   = RenxShadow:CreateTab("Main",      "Feature toggles",                    2, false)
 local VisualsTab    = RenxShadow:CreateTab("Visuals",   "Visual features",                         3, false)
 local KillerTab     = RenxShadow:CreateTab("Combat",    "Combat and action features",              4, false)
 local MiscTab       = RenxShadow:CreateTab("Misc",      "Utilities and automation",                5, false)
 local ConfigTab     = RenxShadow:CreateTab("Config",    "UI scaling and session settings",         6, false)
-local ElementsTab   = RenxShadow:CreateTab("Elements",  "Reusable controls and component examples", 7, false)
+local ElementsTab   = RenxShadow:CreateTab("Elements",  "Reusable controls", 7, false)
 local ConfigUITab   = RenxShadow:CreateTab("Config & UI", "Theme, layout, and interface settings", 8, false)
 
 -- ============================================================================
@@ -1832,227 +1832,14 @@ local PlayerInfoDescLabel = AddHomeSocialCard("PLAYER INFO", "User: " .. LocalPl
 RenxShadow.PlayerInfoDescLabel = PlayerInfoDescLabel
 
 
--- =========================================================================
--- COMPLETE EXAMPLE: Main tab cards matching the glass reference layout.
--- These controls are UI-only examples and intentionally do not run gameplay logic.
--- =========================================================================
-local function AddExampleStatusCard(parent, yPos)
-    local Card = Create("Frame", {
-        Name = "SystemStatusCard",
-        Size = UDim2.new(1, 0, 0, 60),
-        Position = UDim2.new(0, 0, 0, yPos),
-        BackgroundColor3 = Theme.ObsidianCard,
-        BackgroundTransparency = 0.10,
-        BorderSizePixel = 0,
-        LayoutOrder = (yPos or 0),
-        ZIndex = 5,
-        Parent = parent
-    })
-    AddCorner(Card, 13)
-    AddStroke(Card, Theme.BorderSubtle, 1, 0.25)
-    Create("TextLabel", {
-        Size = UDim2.new(1, -24, 0, 20),
-        Position = UDim2.new(0, 12, 0, 7),
-        BackgroundTransparency = 1,
-        Text = "System Status",
-        Font = Enum.Font.GothamSemibold,
-        TextSize = 11,
-        TextColor3 = Theme.PureWhite,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        ZIndex = 6,
-        Parent = Card
-    })
-    Create("TextLabel", {
-        Size = UDim2.new(0, 66, 0, 20),
-        Position = UDim2.new(1, -78, 0, 7),
-        BackgroundTransparency = 1,
-        Text = "100/100",
-        Font = Enum.Font.GothamBold,
-        TextSize = 10,
-        TextColor3 = Theme.TextSecondary,
-        TextXAlignment = Enum.TextXAlignment.Right,
-        ZIndex = 6,
-        Parent = Card
-    })
-    local bar = Create("Frame", {
-        Size = UDim2.new(1, -24, 0, 8),
-        Position = UDim2.new(0, 12, 0, 34),
-        BackgroundColor3 = Theme.ObsidianVoid,
-        BorderSizePixel = 0,
-        ZIndex = 6,
-        Parent = Card
-    })
-    AddCorner(bar, 4)
-    local fill = Create("Frame", {
-        Size = UDim2.new(1, 0, 1, 0),
-        BackgroundColor3 = Theme.PureWhite,
-        BorderSizePixel = 0,
-        ZIndex = 7,
-        Parent = bar
-    })
-    AddCorner(fill, 4)
-    return Card
-end
-
-local function AddExampleControlCard(parent, yPos, title, description, locked)
-    local Card = Create("Frame", {
-        Name = string.gsub(title, "%W", "") .. "Card",
-        Size = UDim2.new(1, 0, 0, 48),
-        Position = UDim2.new(0, 0, 0, yPos),
-        BackgroundColor3 = Theme.ObsidianCard,
-        BackgroundTransparency = locked and 0.30 or 0.08,
-        BorderSizePixel = 0,
-        LayoutOrder = (yPos or 0),
-        ZIndex = 5,
-        Parent = parent
-    })
-    AddCorner(Card, 13)
-    AddStroke(Card, locked and Theme.BorderSubtle or Theme.PurpleMuted, 1, 0.30)
-    Create("TextLabel", {
-        Size = UDim2.new(1, -150, 0, 19),
-        Position = UDim2.new(0, 16, 0, 7),
-        BackgroundTransparency = 1,
-        Text = title,
-        Font = Enum.Font.GothamSemibold,
-        TextSize = 11,
-        TextColor3 = locked and Theme.TextSecondary or Theme.PureWhite,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        ZIndex = 6,
-        Parent = Card
-    })
-    Create("TextLabel", {
-        Size = UDim2.new(1, -150, 0, 18),
-        Position = UDim2.new(0, 16, 0, 25),
-        BackgroundTransparency = 1,
-        Text = description,
-        Font = Enum.Font.Gotham,
-        TextSize = 9,
-        TextColor3 = Theme.TextSecondary,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        TextTruncate = Enum.TextTruncate.AtEnd,
-        ZIndex = 6,
-        Parent = Card
-    })
-    if locked then
-        local badge = Create("TextButton", {
-            Size = UDim2.new(0, 92, 0, 30),
-            Position = UDim2.new(1, -108, 0.5, -15),
-            BackgroundColor3 = Theme.ObsidianVoid,
-            Text = "Locked",
-            Font = Enum.Font.GothamBold,
-            TextSize = 10,
-            TextColor3 = Theme.TextSecondary,
-            AutoButtonColor = false,
-            ZIndex = 7,
-            Parent = Card
-        })
-        AddCorner(badge, 15)
-        AddStroke(badge, Theme.BorderSubtle, 1, 0.25)
-        badge.MouseButton1Click:Connect(function()
-            RenxShadow:Notify("VIP Feature", "This is an example locked state.", 2)
-        end)
-    else
-        local toggle = Create("TextButton", {
-            Size = UDim2.new(0, 54, 0, 28),
-            Position = UDim2.new(1, -70, 0.5, -14),
-            BackgroundColor3 = Theme.ObsidianVoid,
-            Text = "",
-            AutoButtonColor = false,
-            ZIndex = 7,
-            Parent = Card
-        })
-        AddCorner(toggle, 14)
-        AddStroke(toggle, Theme.BorderSubtle, 1, 0.25)
-        local knob = Create("Frame", {
-            Size = UDim2.new(0, 20, 0, 20),
-            Position = UDim2.new(0, 4, 0.5, -10),
-            BackgroundColor3 = Theme.TextSecondary,
-            BorderSizePixel = 0,
-            ZIndex = 8,
-            Parent = toggle
-        })
-        AddCorner(knob, 10)
-        local enabled = false
-        toggle.MouseButton1Click:Connect(function()
-            enabled = not enabled
-            TweenService:Create(knob, TweenInfo.new(0.18), {
-                Position = enabled and UDim2.new(1, -24, 0.5, -10) or UDim2.new(0, 4, 0.5, -10),
-                BackgroundColor3 = enabled and Theme.PureWhite or Theme.TextSecondary
-            }):Play()
-            TweenService:Create(toggle, TweenInfo.new(0.18), {
-                BackgroundColor3 = enabled and Theme.RoyalAmethyst or Theme.ObsidianVoid
-            }):Play()
-            RenxShadow:Notify(title, enabled and "Example enabled" or "Example disabled", 1.5)
-        end)
-    end
-    return Card
-end
-
--- The complete reference examples belong in Main, not Dashboard.
--- Dashboard remains an overview; Main contains the reusable feature-card examples.
-AddExampleStatusCard(SurvivorTab.Left, -4)
-AddExampleControlCard(SurvivorTab.Left, -3, "Auto Farm", "Default off at startup for safety and anti-crash.", false)
-AddExampleControlCard(SurvivorTab.Left, -2, "VIP Feature", "Example feature card that requires an unlock flow.", true)
-AddExampleControlCard(SurvivorTab.Left, -1, "Unlock VIP Feature", "Example action card for your own entitlement system.", false)
-
--- Example component catalog: toggle, slider, nested options, VIP tag, and utility.
-RenxShadow:AddFeature({
-    Tab = "Elements", Title = "Auto Farm", Desc = "Example toggle with a safe default state.",
-    Flag = "ExampleElementsAutoFarm", Default = false,
-    Callback = function(enabled) RenxShadow:Notify("Auto Farm", enabled and "Enabled" or "Disabled", 1.5) end
-})
-RenxShadow:AddFeature({
-    Tab = "Elements", Title = "Speed Modifier", Desc = "Example expandable card with a value slider.",
-    Flag = "ExampleSpeedModifier", Default = false,
-    Sliders = {
-        { Key = "ExampleSpeedValue", Label = "Speed", Min = 1, Max = 100, Step = 1, Default = 25 }
-    }
-})
-RenxShadow:AddFeature({
-    Tab = "Elements", Title = "VIP Feature", Desc = "Example premium card without the old nested toggle.",
-    Tag = "VIP", Flag = "ExampleVIP", Default = false
-})
-RenxShadow:AddFeature({
-    Tab = "Elements", Title = "Vehicle Select", Desc = "Example dropdown selection for a vehicle or mode.",
-    Flag = "ExampleVehicleSelect", Default = false,
-    Select = {
-        Key = "ExampleVehicle",
-        Default = "Sedan",
-        Options = { "Sedan", "SUV", "Motorcycle", "Truck" },
-        Callback = function(value)
-            RenxShadow:Notify("Vehicle Select", "Selected: " .. tostring(value), 1.5)
-        end
-    }
-})
-RenxShadow:AddFeature({
-    Tab = "Elements", Title = "Unlock VIP Feature", Desc = "Example action card for a future unlock flow.",
-    Flag = "ExampleUnlock", Default = false,
-    Callback = function(enabled) RenxShadow:Notify("Unlock", "Connect your own callback here.", 2) end
-})
-
--- Example Config & UI controls.
-RenxShadow:AddFeature({
-    Tab = "Config & UI", Title = "Compact Mode", Desc = "Example layout setting for smaller screens.",
-    Flag = "ExampleCompactMode", Default = false
-})
-RenxShadow:AddFeature({
-    Tab = "Config & UI", Title = "UI Scale", Desc = "Example scale control for mobile and desktop.",
-    Flag = "ExampleUIScale", Default = false,
-    Sliders = {
-        { Key = "ExampleScaleValue", Label = "Scale", Min = 55, Max = 100, Step = 5, Default = 78,
-          OnChanged = function(value) RenxShadow.ExampleScale = value / 100 end }
-    }
-})
-RenxShadow:AddFeature({
-    Tab = "Config & UI", Title = "Save Session", Desc = "Example session preference toggle.",
-    Flag = "ExampleSaveSession", Default = true,
-    Callback = function(enabled) RenxShadow.ExampleSaveSession = enabled end
-})
-
-
-
 -- ============================================================================
--- TEMPLATE API / EXAMPLES
+-- RUNTIME SHELL
+-- Tidak ada feature/gameplay demo di template. Fitur nyata didaftarkan oleh
+-- script pemanggil melalui RenxShadow:AddFeature({...}); semua feature memakai
+-- toggle glass yang sama di seluruh tab.
+-- ============================================================================
+-- ============================================================================
+-- TEMPLATE API
 -- Tambahkan fitur script lain dengan RenxShadow:AddFeature({...}).
 -- Tidak ada gameplay logic di file ini.
 -- ============================================================================
@@ -2061,22 +1848,7 @@ _G.RenxShadowAddFeature = function(options)
     return RenxShadow:AddFeature(options)
 end
 
--- Contoh slider dan utility tetap disediakan tanpa toggle/sub-option lama.
-RenxShadow:AddFeature({
-    Tab = "Visuals", Side = "Left", Title = "Example Slider",
-    Desc = "A full-width 3D/HDR feature card with slider controls.",
-    Flag = "TemplateExampleSlider", Default = false,
-    Sliders = {
-        { Key = "TemplateExampleValue", Label = "Value", Min = 0, Max = 100, Step = 1, Default = 50,
-          OnChanged = function(value) _G.RenxShadowTemplateValue = value end }
-    }
-})
-RenxShadow:AddFeature({
-    Tab = "Misc", Side = "Left", Title = "Example Utility",
-    Desc = "Use this as a starting point for utility features.",
-    Flag = "TemplateExampleUtility", Default = false,
-    Callback = function(enabled) _G.RenxShadowTemplateUtilityEnabled = enabled end
-})
+-- Feature runtime didaftarkan oleh script pemanggil setelah API siap.
 
 -- Dashboard dibuka saat template selesai dijalankan.
 for _, tab in pairs(RenxShadow.Tabs) do
