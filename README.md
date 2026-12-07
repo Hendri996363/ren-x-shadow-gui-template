@@ -15,7 +15,7 @@ Template GUI standalone bergaya dark glass untuk script Lua/Luau. Template ini m
 - Search bar untuk menyaring feature card berdasarkan title dan description.
 - Feature card full-width yang nyaman untuk mobile.
 - Tab Main langsung menampilkan contoh utama seperti pada referensi; Dashboard hanya digunakan sebagai overview.
-- Toggle, slider drag, Select dropdown, sub-option drawer untuk kompatibilitas API, tag VIP/BETA, progress/status card, dan locked button.
+- Toggle baru yang konsisten dengan contoh di tab Main pada seluruh feature card, slider drag, Select dropdown, sub-option drawer untuk kompatibilitas API, tag VIP/BETA, progress/status card, dan locked button.
 - Minimize window ke floating logo, drag window, notifikasi, dan API global untuk menambah feature.
 
 ## Cara menjalankan
@@ -202,7 +202,7 @@ Baca pilihan terakhir dengan:
 local selected = GUI:GetSelect("VehicleValue", "Sedan")
 ```
 
-Contoh `Example Toggle` lama dan nested toggle duplikat sudah dihapus dari template complete. `SubOptions` tetap didukung untuk kompatibilitas integrasi lama, tetapi tidak lagi dipakai oleh contoh utama.
+Contoh `Example Toggle` lama dan nested toggle duplikat sudah dihapus dari template complete. Semua tab yang memakai `AddFeature` sekarang menggunakan toggle baru yang sama seperti di `Main`; tidak ada lagi renderer toggle lama di `Elements`, `Misc`, `Config & UI`, `Visuals`, atau `Combat`. `SubOptions` tetap didukung untuk kompatibilitas integrasi lama, tetapi tidak lagi dipakai oleh contoh utama.
 
 ## Sub-option
 

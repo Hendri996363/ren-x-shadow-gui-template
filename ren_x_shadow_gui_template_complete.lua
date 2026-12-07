@@ -1406,8 +1406,10 @@ function RenxShadow:AddFeature(options)
 
     local expandBtnW = hasExpand and 24 or 0
     local expandBtnGap = hasExpand and 4 or 0
-    local trackW = isMobile and 44 or 40
-    local trackH = isMobile and 24 or 21
+    -- Gunakan toggle baru yang sama seperti kartu contoh di Main untuk semua tab.
+    -- Dengan ukuran tetap 54x28, hitbox juga lebih nyaman pada perangkat mobile.
+    local trackW = 54
+    local trackH = 28
     local rightReserve = -(expandBtnW + expandBtnGap + trackW + 14)
 
     local TitleLabel = Create("TextLabel", {
@@ -1468,7 +1470,7 @@ function RenxShadow:AddFeature(options)
     AddCorner(Track, math.floor(trackH * 0.5))
     AddStroke(Track, self.Flags[flagKey] and Theme.PurpleAccent or Theme.BorderSubtle, 1, 0.25)
 
-    local knobSz = isMobile and 18 or 15
+    local knobSz = 20
     local knobOff = math.floor((trackH - knobSz) * 0.5)
     local Knob = Create("Frame", {
         Size = UDim2.new(0, knobSz, 0, knobSz),
