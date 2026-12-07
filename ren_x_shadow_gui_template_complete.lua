@@ -303,6 +303,7 @@ local RENX_ASSETS = {
 
 local TAB_ICONS = {
     Dashboard = { Lucide = "home", Id = "" },
+    Elements  = { Lucide = "layout-grid", Id = "" },
     Survivor = { Lucide = "users",    Id = "" },
     Visuals  = { Lucide = "eye",      Id = "" },
     Killer   = { Lucide = "crosshair",Id = "" },
@@ -1434,12 +1435,13 @@ end)
 -- 9. INITIALIZE GUI TABS
 -- ============================================================================
 local HomeTab       = RenxShadow:CreateTab("Dashboard", "Overview, status, and release information", 1, true)
-local SurvivorTab   = RenxShadow:CreateTab("Main",      "Feature toggles",                    2, false)
-local VisualsTab    = RenxShadow:CreateTab("Visuals",   "Visual features",                         3, false)
-local KillerTab     = RenxShadow:CreateTab("Combat",    "Combat and action features",              4, false)
-local MiscTab       = RenxShadow:CreateTab("Misc",      "Utilities and automation",                5, false)
-local ConfigTab     = RenxShadow:CreateTab("Config",    "UI scaling and session settings",         6, false)
-local ConfigUITab   = RenxShadow:CreateTab("Config & UI", "Theme, layout, and interface settings", 8, false)
+local ElementsTab   = RenxShadow:CreateTab("Elements",  "Reusable UI component examples",             2, false)
+local SurvivorTab   = RenxShadow:CreateTab("Main",      "Feature toggles",                           3, false)
+local VisualsTab    = RenxShadow:CreateTab("Visuals",   "Visual features",                            4, false)
+local KillerTab     = RenxShadow:CreateTab("Combat",    "Combat and action features",                 5, false)
+local MiscTab       = RenxShadow:CreateTab("Misc",      "Utilities and automation",                   6, false)
+local ConfigTab     = RenxShadow:CreateTab("Config",    "UI scaling and session settings",            7, false)
+local ConfigUITab   = RenxShadow:CreateTab("Config & UI", "Theme, layout, and interface settings",   8, false)
 
 -- ============================================================================
 -- 10. HOME TAB
@@ -1501,33 +1503,78 @@ _G.RenxShadowAddFeature = function(options)
     return RenxShadow:AddFeature(options)
 end
 
--- Contoh toggle modern: memakai renderer glass utama seperti referensi Wofly.
--- Tidak memiliki nested toggle, drawer, atau card manual tambahan.
+-- ============================================================================
+-- ELEMENTS EXAMPLES
+-- Semua contoh di bawah memakai renderer reusable yang sama dengan feature nyata.
+-- Tab ini sengaja terpisah agar template bisa dipreview tanpa logic gameplay.
+-- ============================================================================
 RenxShadow:AddFeature({
-    Tab = "Main",
-    Title = "Example Toggle",
-    Desc = "Contoh toggle glass modern untuk menguji callback GUI.",
-    Flag = "TemplateExampleToggle",
+    Tab = "Elements",
+    Title = "Slide Toggle Example",
+    Desc = "Switch on/off untuk feature boolean sederhana.",
+    Flag = "TemplateSlideToggle",
     Default = false,
     Callback = function(enabled)
-        RenxShadow:Notify("Example Toggle", enabled and "Enabled" or "Disabled", 1.5)
+        RenxShadow:Notify("Slide Toggle", enabled and "Enabled" or "Disabled", 1.5)
     end,
 })
 
-RenxShadow:AddFeature({ Tab = "Main", Title = "Example Slider", Desc = "Slider modern untuk nilai yang dapat diatur.", Flag = "TemplateExampleSlider", Slider = { Key = "TemplateSliderValue", Label = "Value", Min = 0, Max = 100, Step = 1, Default = 50 } })
-RenxShadow:AddFeature({ Tab = "Main", Title = "Example Select", Desc = "Select ringkas tanpa nested toggle.", Flag = "TemplateExampleSelect", Select = { Key = "TemplateSelectValue", Default = "Normal", Options = { "Low", "Normal", "High" } } })
-RenxShadow:AddFeature({ Tab = "Main", Title = "Locked Feature", Desc = "Contoh feature yang membutuhkan akses.", Flag = "TemplateLockedFeature", Locked = true, LockedDesc = "Feature ini terkunci." })
-RenxShadow:AddStatusCard({ Tab = "Main", Title = "System Status", Desc = "Semua sistem GUI siap digunakan.", Status = "100/100" })
+RenxShadow:AddFeature({
+    Tab = "Elements",
+    Title = "Toggle Select Example",
+    Desc = "Pilih mode dari beberapa opsi pada card yang sama.",
+    Flag = "TemplateToggleSelect",
+    Select = {
+        Key = "TemplateToggleSelectValue",
+        Default = "Normal",
+        Options = { "Low", "Normal", "High" },
+        Callback = function(value)
+            RenxShadow:Notify("Toggle Select", "Mode: " .. tostring(value), 1.5)
+        end,
+    },
+})
+
+RenxShadow:AddFeature({
+    Tab = "Elements",
+    Title = "Locked Example",
+    Desc = "State terkunci untuk feature premium atau permission-gated.",
+    Flag = "TemplateLockedExample",
+    Locked = true,
+    LockedText = "Locked",
+    LockedDesc = "Feature ini membutuhkan akses premium.",
+})
+
+RenxShadow:AddStatusCard({
+    Tab = "Elements",
+    Title = "System Status",
+    Desc = "Card untuk ringkasan status, health, atau kesiapan modul.",
+    Status = "100/100",
+})
+
+RenxShadow:AddStatusCard({
+    Tab = "Elements",
+    Title = "Feature Guide",
+    Desc = "Gunakan title + desc untuk menjelaskan fungsi card atau state.",
+    Status = "READY",
+})
+
+RenxShadow:AddFeature({
+    Tab = "Elements",
+    Title = "Example Slider",
+    Desc = "Slider untuk nilai kontinu seperti volume atau opacity.",
+    Flag = "TemplateExampleSlider",
+    Slider = { Key = "TemplateSliderValue", Label = "Value", Min = 0, Max = 100, Step = 1, Default = 50 },
+})
 
 -- Feature runtime tambahan didaftarkan oleh script pemanggil setelah API siap.
 
--- Main dibuka saat template selesai dijalankan agar Example Toggle dan
--- feature yang didaftarkan script pemanggil langsung terlihat.
+-- Elements dibuka saat template selesai dijalankan agar semua contoh komponen
+-- langsung terlihat saat template dipreview.
 for _, tab in pairs(RenxShadow.Tabs) do
     tab.Active = false
     tab.Page.Visible = false
 end
-SurvivorTab.Active = true
-SurvivorTab.Page.Visible = true
-SurvivorTab.Button.BackgroundTransparency = 0.08
+ElementsTab.Active = true
+ElementsTab.Page.Visible = true
+ElementsTab.Button.BackgroundTransparency = 0.08
 _G.RenxShadowGUIReady = true

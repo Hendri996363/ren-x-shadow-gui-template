@@ -11,7 +11,7 @@ Template GUI standalone bergaya dark glass untuk script Lua/Luau. Template ini m
 ## Fitur UI
 
 - Branding REN X SHADOW dengan tema hitam, silver, dan violet.
-- Sidebar: Dashboard, Main, Visuals, Combat, Misc, Config, Config & UI.
+- Sidebar: Dashboard, Elements, Main, Visuals, Combat, Misc, Config, Config & UI.
 - Search bar untuk menyaring feature card berdasarkan title dan description.
 - Feature card full-width yang nyaman untuk mobile.
 - Dashboard hanya digunakan sebagai overview; feature runtime didaftarkan oleh script pemanggil.
@@ -84,10 +84,11 @@ _G.RenxShadowAddFeature({
 })
 ```
 
-Tab yang tersedia pada versi complete (tanpa feature demo bawaan maupun tab Elements legacy):
+Tab yang tersedia pada versi complete (dengan contoh komponen pada tab Elements):
 
 ```text
 Dashboard
+Elements
 Main
 Visuals
 Combat
@@ -96,7 +97,7 @@ Config
 Config & UI
 ```
 
-Gunakan `Main`, `Visuals`, `Combat`, `Misc`, `Config`, atau `Config & UI` untuk feature baru. `Dashboard` dipakai untuk overview, dan tidak ada feature contoh yang dirender otomatis.
+Gunakan `Elements` untuk melihat contoh komponen reusable: slide toggle, toggle select, locked state, slider, dan status card dengan title + description. Gunakan `Main`, `Visuals`, `Combat`, `Misc`, `Config`, atau `Config & UI` untuk feature baru. `Dashboard` dipakai untuk overview.
 
 ## Menunggu UI siap
 
@@ -201,11 +202,11 @@ Baca pilihan terakhir dengan:
 local selected = GUI:GetSelect("VehicleValue", "Sedan")
 ```
 
-Template runtime tidak merender toggle/card contoh, nested toggle, VIP card, atau slider demo. Script pemanggil dapat mendaftarkan feature nyata melalui `AddFeature`; semua feature memakai renderer toggle glass yang sama di setiap tab. API runtime menyediakan toggle Wofly sederhana, slider, select, locked badge, dan status card tanpa nested toggle atau drawer.
+Tab `Elements` merender contoh toggle, select, locked badge, slider, dan status card. Script pemanggil tetap dapat mendaftarkan feature nyata melalui `AddFeature`; semua feature memakai renderer toggle glass yang sama di setiap tab. API runtime menyediakan toggle Wofly sederhana, slider, select, locked badge, dan status card tanpa nested toggle atau drawer.
 
 ## Komponen Wofly-style
 
-`AddFeature` mendukung `Slider`, `Select`, dan `Locked` pada baris glass yang sama. `AddStatusCard` digunakan untuk status dengan title, description, dan nilai status. Tidak ada renderer card lama atau nested toggle.
+`AddFeature` mendukung toggle/slide toggle, `Slider`, `Select` (toggle select), dan `Locked` pada baris glass yang sama. `AddStatusCard` digunakan untuk status atau info dengan title, description, dan nilai status. Contoh siap lihat tersedia di tab `Elements`.
 
 ```lua
 GUI:AddStatusCard({ Tab = "Main", Title = "System Status", Desc = "Semua sistem siap.", Status = "100/100" })
